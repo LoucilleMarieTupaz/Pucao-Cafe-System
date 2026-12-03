@@ -7,11 +7,11 @@ export function Home({ go, products }) {
     <div className="customer-page home-page">
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow light">MADE WITH CARE IN CEBU</span>
+          <span className="eyebrow light">Pardo, Cebu</span>
           <h1>
-            Good coffee.
+            Ngapé.
             <br />
-            Made for your day.
+            Ta.
           </h1>
           <p>Cozy café favorites, ready when you are. Order ahead for pickup or have it delivered to your door.</p>
           <Button variant="cream" onClick={() => go('menu')}>
