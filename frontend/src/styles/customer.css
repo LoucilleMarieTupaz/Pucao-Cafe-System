@@ -9,11 +9,11 @@
 .customer-page { min-height: calc(100vh - 74px); }.content-page { max-width: 1240px; margin: auto; padding: 55px 32px 80px; }.narrow-page { max-width: 1080px; }
 .page-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 35px; }.page-title-row h1, .tracking-head h1 { font: 700 40px 'Playfair Display', serif; letter-spacing: -.02em; }
 .page-title-row p, .tracking-head p { color: var(--muted); margin-top: 7px; }
-.hero { min-height: 590px; background: var(--brown-dark); position: relative; overflow: hidden; display: grid; grid-template-columns: 48% 52%; }
+.hero { height: clamp(590px, calc(100vh - 74px), 720px); min-height: 590px; background: var(--brown-dark); position: relative; overflow: hidden; display: grid; grid-template-columns: 48% 52%; }
 .hero:before { content: ''; position: absolute; width: 600px; height: 600px; border-radius: 50%; border: 1px solid #ffffff0f; left: -260px; top: -120px; }
 .hero-copy { padding: 100px 40px 100px max(40px, calc((100vw - 1180px)/2)); color: white; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; position: relative; z-index: 1; }
 .hero-copy h1 { font: 700 clamp(50px, 6vw, 76px)/.98 'Playfair Display', serif; letter-spacing: -.04em; }.hero-copy p { color: #e8ddd5; line-height: 1.7; max-width: 520px; margin: 24px 0 30px; font-size: 16px; }
-.hero img { width: 100%; height: 100%; object-fit: cover; opacity: .9; }.hero-hours { position: absolute; right: 35px; bottom: 30px; background: #fffdf4e8; backdrop-filter: blur(10px); padding: 13px 17px; border-radius: 12px; display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.hero > img { display: block; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }.hero-hours { position: absolute; right: 35px; bottom: 30px; background: #fffdf4e8; backdrop-filter: blur(10px); padding: 13px 17px; border-radius: 12px; display: flex; align-items: center; gap: 10px; font-size: 12px; }
 .hero-hours span { display: flex; flex-direction: column; }.fulfillment-intro { max-width: 1180px; margin: auto; padding: 75px 32px; display: grid; grid-template-columns: .7fr 1.3fr; gap: 70px; align-items: center; }
 .fulfillment-intro h2 { font: 700 36px 'Playfair Display', serif; }.fulfillment-intro>div>p { line-height: 1.6; margin-top: 10px; }
 .fulfill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }.fulfill-grid article { border: 1px solid var(--border); background: white; border-radius: 16px; padding: 25px; display: flex; gap: 16px; box-shadow: 0 7px 30px #4a2d1610; }
