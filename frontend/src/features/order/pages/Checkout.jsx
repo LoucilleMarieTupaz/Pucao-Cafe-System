@@ -4,31 +4,40 @@ import { peso } from '../../../data/seed'
 import { TimeSlots } from '../components/TimeSlots'
 
 function getUpcomingPickupDates(days = 7) {
-  const list = []
-  const now = new Date()
-  for (let i = 0; i < days; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i)
-    const dow = d.getDay() // 0 = Sun, 1 = Mon, 2 = Tue
-    const isClosed = dow === 1 || dow === 2
-    const label = d.toLocaleDateString('en-US', {
+  const dates = []
+  const currentDate = new Date()
+
+  for (let index = 0; index < days; index++) {
+    const date = new Date(
+      currentDate.getFullYear(),
+      currentDate.getMonth(),
+      currentDate.getDate() + index
+    )
+    const dayOfWeek = date.getDay()
+    const isClosed = dayOfWeek === 1 || dayOfWeek === 2
+    const label = date.toLocaleDateString('en-US', {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
       year: 'numeric',
     })
-    list.push({
+
+    dates.push({
       value: label,
       label: isClosed ? `${label} — Closed` : label,
       disabled: isClosed,
     })
   }
-  return list
+
+  return dates
 }
 
 export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
-  const activeZones = zones.filter((z) => z.isActive !== false)
+  const activeZones = zones.filter((zone) => zone.isActive !== false)
   const pickupDates = useMemo(() => getUpcomingPickupDates(7), [])
-  const firstOpenDate = pickupDates.find((d) => !d.disabled)?.value || pickupDates[0]?.value || ''
+  const firstOpenDate =
+    pickupDates.find((date) => !date.disabled)?.value || pickupDates[0]?.value || ''
+
   const [type, setType] = useState('Pickup')
   const [zone, setZone] = useState(activeZones[0]?.name || 'Cebu City Center')
   const [slot, setSlot] = useState('2:00 PM')
@@ -43,14 +52,30 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
   const [instructions, setInstructions] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  const selectedZone = activeZones.find((z) => z.name === zone) || activeZones[0]
-  const subtotal = cart.reduce((a, i) => a + (i.price + i.optionTotal) * i.quantity, 0)
-  const fee = type === 'Delivery' ? Number(selectedZone?.fee || 50) : 0
-  const blocked = type === 'Delivery' && !address.toLowerCase().includes('cebu city')
-  const missingContact = !fullName.trim() || !phone.trim() || !email.trim()
+  const selectedZone = activeZones.find((zoneItem) => zoneItem.name === zone) || activeZones[0]
+  const subtotal = cart.reduce(
+    (total, item) => total + (item.price + item.optionTotal) * item.quantity,
+    0
+  )
+  const deliveryFee = type === 'Delivery' ? Number(selectedZone?.fee || 50) : 0
+  const isAddressBlocked = type === 'Delivery' && !address.toLowerCase().includes('cebu city')
+  const missingContactDetails = !fullName.trim() || !phone.trim() || !email.trim()
+
+  const handleBackToCart = () => {
+    go('cart')
+  }
+
+  const handleSelectPickup = () => {
+    setType('Pickup')
+  }
+
+  const handleSelectDelivery = () => {
+    setType('Delivery')
+  }
 
   const handleConfirm = async () => {
     setSubmitting(true)
+
     try {
       await onPlaceOrder({
         customerName: fullName.trim(),
@@ -63,9 +88,9 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
         deliveryLandmark: type === 'Delivery' ? landmark.trim() : null,
         deliveryZone: type === 'Delivery' ? zone : null,
         deliveryInstructions: type === 'Delivery' ? instructions.trim() : null,
-        deliveryFee: fee,
+        deliveryFee,
         subtotal,
-        total: subtotal + fee,
+        total: subtotal + deliveryFee,
         estimate: selectedZone?.estimatedTime || '30–45 minutes',
       })
     } finally {
@@ -77,7 +102,7 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
     <div className="customer-page content-page">
       <div className="page-title-row">
         <div>
-          <button className="back-link" onClick={() => go('cart')}>
+          <button className="back-link" onClick={handleBackToCart}>
             ‹ Back to cart
           </button>
           <h1>Checkout</h1>
@@ -96,15 +121,28 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
             <div className="two-col">
               <div>
                 <label>Full name</label>
-                <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your full name" />
+                <input
+                  value={fullName}
+                  onChange={(event) => setFullName(event.target.value)}
+                  placeholder="Enter your full name"
+                />
               </div>
               <div>
                 <label>Contact number</label>
-                <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="09XX XXX XXXX" />
+                <input
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  placeholder="09XX XXX XXXX"
+                />
               </div>
             </div>
             <label>Email address</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@email.com" />
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="name@email.com"
+            />
           </section>
 
           <section className="panel form-panel">
@@ -114,7 +152,11 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
               <p>Choose exactly one option.</p>
             </div>
             <div className="type-picker">
-              <button type="button" className={type === 'Pickup' ? 'active' : ''} onClick={() => setType('Pickup')}>
+              <button
+                type="button"
+                className={type === 'Pickup' ? 'active' : ''}
+                onClick={handleSelectPickup}
+              >
                 <Icon name="coffee" />
                 <span>
                   <b>Pickup</b>
@@ -122,7 +164,11 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
                 </span>
                 <i />
               </button>
-              <button type="button" className={type === 'Delivery' ? 'active' : ''} onClick={() => setType('Delivery')}>
+              <button
+                type="button"
+                className={type === 'Delivery' ? 'active' : ''}
+                onClick={handleSelectDelivery}
+              >
                 <Icon name="box" />
                 <span>
                   <b>Delivery</b>
@@ -140,38 +186,59 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
                 <div className="two-col">
                   <div>
                     <label>Recipient name</label>
-                    <input value={recipientName} onChange={(e) => setRecipientName(e.target.value)} placeholder="Enter recipient name" />
+                    <input
+                      value={recipientName}
+                      onChange={(event) => setRecipientName(event.target.value)}
+                      placeholder="Enter recipient name"
+                    />
                   </div>
                   <div>
                     <label>Contact number</label>
-                    <input value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)} placeholder="09XX XXX XXXX" />
+                    <input
+                      value={recipientPhone}
+                      onChange={(event) => setRecipientPhone(event.target.value)}
+                      placeholder="09XX XXX XXXX"
+                    />
                   </div>
                 </div>
                 <label>Delivery address</label>
-                <textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Enter a complete Cebu City address" />
+                <textarea
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                  placeholder="Enter a complete Cebu City address"
+                />
                 <div className="two-col">
                   <div>
                     <label>Landmark</label>
-                    <input value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Nearby landmark" />
+                    <input
+                      value={landmark}
+                      onChange={(event) => setLandmark(event.target.value)}
+                      placeholder="Nearby landmark"
+                    />
                   </div>
                   <div>
                     <label>Delivery zone</label>
-                    <select value={zone} onChange={(e) => setZone(e.target.value)}>
-                      {activeZones.map((z) => (
-                        <option key={z.zoneID || z.name} value={z.name}>
-                          {z.name} ({peso(z.fee)})
+                    <select value={zone} onChange={(event) => setZone(event.target.value)}>
+                      {activeZones.map((zoneItem) => (
+                        <option key={zoneItem.zoneID || zoneItem.name} value={zoneItem.name}>
+                          {zoneItem.name} ({peso(zoneItem.fee)})
                         </option>
                       ))}
                     </select>
                   </div>
                 </div>
-                {blocked && (
+                {isAddressBlocked && (
                   <p className="error-note">
-                    This address appears to be outside Cebu City. Enter a Cebu City address or choose pickup to continue.
+                    This address appears to be outside Cebu City. Enter a Cebu City address or
+                    choose pickup to continue.
                   </p>
                 )}
                 <label>Delivery instructions</label>
-                <input value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Gate, floor, or rider notes" />
+                <input
+                  value={instructions}
+                  onChange={(event) => setInstructions(event.target.value)}
+                  placeholder="Gate, floor, or rider notes"
+                />
               </div>
             )}
           </section>
@@ -184,10 +251,10 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
                 <p>Open Wednesday to Sunday, 2:00 PM to 12:00 AM. Closed Monday and Tuesday.</p>
               </div>
               <label>Pickup date</label>
-              <select value={pickupDate} onChange={(e) => setPickupDate(e.target.value)}>
-                {pickupDates.map((d) => (
-                  <option key={d.value} value={d.value} disabled={d.disabled}>
-                    {d.label}
+              <select value={pickupDate} onChange={(event) => setPickupDate(event.target.value)}>
+                {pickupDates.map((date) => (
+                  <option key={date.value} value={date.value} disabled={date.disabled}>
+                    {date.label}
                   </option>
                 ))}
               </select>
@@ -199,13 +266,13 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
 
         <aside className="summary-card sticky">
           <h2>Order summary</h2>
-          {cart.map((i, x) => (
-            <div className="summary-item" key={x}>
+          {cart.map((item, index) => (
+            <div className="summary-item" key={index}>
               <span>
-                <b>{i.quantity}×</b> {i.name}
-                <small>{i.options.join(', ')}</small>
+                <b>{item.quantity}×</b> {item.name}
+                <small>{item.options.join(', ')}</small>
               </span>
-              <b>{peso((i.price + i.optionTotal) * i.quantity)}</b>
+              <b>{peso((item.price + item.optionTotal) * item.quantity)}</b>
             </div>
           ))}
           <hr />
@@ -228,7 +295,7 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
               </div>
               <div>
                 <span>Delivery fee</span>
-                <b>{peso(fee)}</b>
+                <b>{peso(deliveryFee)}</b>
               </div>
               <div>
                 <span>Estimated delivery time</span>
@@ -247,9 +314,13 @@ export function Checkout({ cart, go, zones, user, onPlaceOrder }) {
           <hr />
           <div className="total">
             <span>Total</span>
-            <b>{peso(subtotal + fee)}</b>
+            <b>{peso(subtotal + deliveryFee)}</b>
           </div>
-          <Button disabled={blocked || !cart.length || missingContact || submitting} className="w-full" onClick={handleConfirm}>
+          <Button
+            disabled={isAddressBlocked || !cart.length || missingContactDetails || submitting}
+            className="w-full"
+            onClick={handleConfirm}
+          >
             {submitting ? 'Placing order…' : 'Confirm order'}
           </Button>
           <p>Order placed notifications are sent by email.</p>

@@ -12,25 +12,29 @@ export function OrderTable({ orders, onSelect }) {
         <span>Status</span>
         <span />
       </div>
-      {orders.map((o) => (
-        <div className="table-row" key={o.orderID || o.orderCode}>
+      {orders.map((order) => (
+        <div className="table-row" key={order.orderID || order.orderCode}>
           <span data-label="Order">
-            <b>{o.orderCode}</b>
-            <small>Payment: {o.paymentStatus || 'Pending'}</small>
+            <b>{order.orderCode}</b>
+            <small>Payment: {order.paymentStatus || 'Pending'}</small>
           </span>
-          <span data-label="Customer">{o.customerName}</span>
+          <span data-label="Customer">{order.customerName}</span>
           <span data-label="Type">
-            <b>{o.fulfillmentType}</b>
-            <small>{o.fulfillmentType === 'Pickup' ? `${o.pickupDate} · ${o.pickupSlot}` : o.deliveryZone || o.deliveryAddress}</small>
+            <b>{order.fulfillmentType}</b>
+            <small>
+              {order.fulfillmentType === 'Pickup'
+                ? `${order.pickupDate} · ${order.pickupSlot}`
+                : order.deliveryZone || order.deliveryAddress}
+            </small>
           </span>
           <span data-label="Amount">
-            <b>{peso(o.total)}</b>
+            <b>{peso(order.total)}</b>
           </span>
           <span data-label="Status">
-            <StatusBadge>{o.status}</StatusBadge>
+            <StatusBadge>{order.status}</StatusBadge>
           </span>
           <span>
-            <button className="icon-btn" onClick={() => onSelect?.(o)}>
+            <button className="icon-btn" onClick={() => onSelect?.(order)}>
               <Icon name="chevron" />
             </button>
           </span>

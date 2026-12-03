@@ -20,28 +20,28 @@ function saveReadIds(userId, ids) {
   }
 }
 
-/** Orders, payments and notifications (+ the actions that change them). */
 export function useOrders(user) {
   const [orders, setOrders] = useState([])
   const [payments, setPayments] = useState([])
   const [serverNotifications, setServerNotifications] = useState([])
   const [localNotifications, setLocalNotifications] = useState([])
   const [readIds, setReadIds] = useState(() => loadReadIds(user?.id))
+  const userId = user?.id
 
   const refresh = useCallback(() => {
     api.getOrders().then((data) => Array.isArray(data) && setOrders(data)).catch(() => {})
     api.getPayments().then((data) => Array.isArray(data) && setPayments(data)).catch(() => {})
-    if (user?.id) {
-      setReadIds(loadReadIds(user.id))
+    if (userId) {
+      setReadIds(loadReadIds(userId))
       api
-        .getNotifications(user.id)
+        .getNotifications(userId)
         .then((data) => Array.isArray(data) && setServerNotifications(data))
         .catch(() => {})
     } else {
       setServerNotifications([])
       setLocalNotifications([])
     }
-  }, [user?.id])
+  }, [userId])
 
   const pushNotification = (title, message) =>
     setLocalNotifications((prev) => [
@@ -49,7 +49,6 @@ export function useOrders(user) {
       ...prev,
     ])
 
-  // Attach the latest payment info to every order
   const ordersWithPayment = useMemo(
     () =>
       orders.map((order) => {
@@ -70,8 +69,8 @@ export function useOrders(user) {
     const relevant = isStaff
       ? ordersWithPayment
       : ordersWithPayment.filter(
-          (o) => !o.customerEmail || !user.email || o.customerEmail.toLowerCase() === user.email.toLowerCase(),
-        )
+        (o) => !o.customerEmail || !user.email || o.customerEmail.toLowerCase() === user.email.toLowerCase(),
+      )
 
     return relevant.slice(0, 25).map((o) => {
       const id = `order-${o.orderID || o.orderCode}-${o.status}-${o.paymentStatus}`
@@ -141,7 +140,6 @@ export function useOrders(user) {
 
   const unreadCount = useMemo(() => notifications.filter((n) => !n.isRead).length, [notifications])
 
-  /** Creates the order and returns it, so the caller can continue to the payment step. */
   const placeOrder = async (checkoutPayload, cart) => {
     const orderPayload = {
       ...checkoutPayload,
