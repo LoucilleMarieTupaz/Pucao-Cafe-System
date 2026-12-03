@@ -1,4 +1,4 @@
-package com.pucaocafe.backend.order;
+package com.pucaocafe.backend.Entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
@@ -38,6 +38,8 @@ public class OrderItem {
 
     @Column(nullable = false, columnDefinition = "text")
     private String notes = "";
+
+    public OrderItem() {}
 
     public Long getItemID() { return itemID; }
     public void setItemID(Long itemID) { this.itemID = itemID; }

@@ -1,4 +1,4 @@
-package com.pucaocafe.backend.order;
+package com.pucaocafe.backend.Entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
@@ -23,6 +23,8 @@ public class DeliveryZone {
 
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
+
+    public DeliveryZone() {}
 
     public Long getZoneID() { return zoneID; }
     public void setZoneID(Long zoneID) { this.zoneID = zoneID; }
