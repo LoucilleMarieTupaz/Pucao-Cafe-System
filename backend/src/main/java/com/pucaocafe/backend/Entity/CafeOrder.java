@@ -1,4 +1,4 @@
-package com.pucaocafe.backend.order;
+package com.pucaocafe.backend.Entity;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
@@ -73,6 +73,8 @@ public class CafeOrder {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JsonManagedReference
     private List<OrderItem> items = new ArrayList<>();
+
+    public CafeOrder() {}
 
     public Long getOrderID() { return orderID; }
     public void setOrderID(Long orderID) { this.orderID = orderID; }
