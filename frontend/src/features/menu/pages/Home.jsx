@@ -18,7 +18,7 @@ export function Home({ go, products }) {
             Explore the menu <Icon name="arrow" />
           </Button>
         </div>
-        <img src="/pucao-hero.png" alt="Coffee and pastry on a warm café table" />
+        <img src="/pucao-hero.png" alt="Pucao Cafe" />
         <div className="hero-hours">
           <Icon name="clock" />
           <span>
