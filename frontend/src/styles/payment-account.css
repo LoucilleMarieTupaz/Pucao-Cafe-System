@@ -81,6 +81,22 @@
     font-weight: 700;
 }
 
+.qr-image-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 24px auto;
+}
+
+.payment-qr-image {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    padding: 10px;
+    background: white;
+    border: 1px solid #e5dfd5;
+}
+
 .fake-wallet {
     border: 1px solid var(--border);
     border-radius: 10px;
