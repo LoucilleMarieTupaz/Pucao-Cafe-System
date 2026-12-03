@@ -39,7 +39,7 @@ export function CartPage({ cart, setCart, go }) {
                   <img src={item.imageURL} alt={item.name} />
                 ) : (
                   <div className="admin-product-placeholder" style={{ width: 80, height: 80 }}>
-                    <Icon name={item.categoryID === 3 ? 'box' : 'coffee'} size={24} />
+                    <Icon name={item.categoryID === 4 ? 'box' : 'coffee'} size={24} />
                   </div>
                 )}
                 <div className="grow">

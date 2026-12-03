@@ -6,8 +6,8 @@ export function CustomizeModal({ product, onClose, onAdd }) {
   const [qty, setQty] = useState(1)
   const [opts, setOpts] = useState([])
   const [notes, setNotes] = useState('')
-  const isDrink = product.categoryID === 1 || product.categoryID === 2
-  const isFood = product.categoryID === 3
+  const isDrink = product.categoryID === 1 || product.categoryID === 2 || product.categoryID === 3
+  const isFood = product.categoryID === 4
   const options = isDrink
     ? [
         { name: 'Espresso Shot', price: 30 },
@@ -23,8 +23,7 @@ export function CustomizeModal({ product, onClose, onAdd }) {
         ]
       : []
 
-  const [size, setSize] = useState(product.name.includes('Chicken Shots') ? '₱130 size' : '')
-  const basePrice = size === '₱250 size' ? 250 : Number(product.price)
+  const basePrice = Number(product.price)
   const optionTotal = options.filter((o) => opts.includes(o.name)).reduce((a, o) => a + o.price, 0)
 
   return (
@@ -44,26 +43,6 @@ export function CustomizeModal({ product, onClose, onAdd }) {
           <b>{peso(basePrice)}</b>
         </div>
       </div>
-
-      {product.name.includes('Chicken Shots') && (
-        <>
-          <h4 className="field-title">
-            Choose a size <span>Required</span>
-          </h4>
-          <div className="size-options">
-            <label>
-              <input type="radio" name="size" checked={size === '₱130 size'} onChange={() => setSize('₱130 size')} />
-              <span>Regular</span>
-              <b>₱130</b>
-            </label>
-            <label>
-              <input type="radio" name="size" checked={size === '₱250 size'} onChange={() => setSize('₱250 size')} />
-              <span>Large</span>
-              <b>₱250</b>
-            </label>
-          </div>
-        </>
-      )}
 
       {options.length > 0 && (
         <>
@@ -106,7 +85,7 @@ export function CustomizeModal({ product, onClose, onAdd }) {
               price: basePrice,
               quantity: qty,
               notes,
-              options: [...(size ? [size] : []), ...opts],
+              options: opts,
               optionTotal,
             })
           }
