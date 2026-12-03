@@ -28,7 +28,6 @@
 }
 
 .logo { display: flex; align-items: center; gap: 9px; color: var(--brown); font-family: 'Playfair Display', serif; font-size: 22px; white-space: nowrap; }
-.logo-image { display: block; width: auto; height: 34px; object-fit: contain; }
 .logo b { font-weight: 700; }
 .logo-mark { width: 34px; height: 34px; border-radius: 50%; background: var(--brown); color: white; display: grid; place-items: center; }
 .logo-light { color: white; }.logo-light .logo-mark { background: #ffffff20; }
