@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, Icon, Logo } from '../../../components/ui/index'
 
-export function CustomerHeader({ page, setPage, cartCount, logout, guest, openLogin, user, unreadCount = 0 }) {
+export function CustomerHeader({ page, setPage, cartCount, logout, guest, openLogin, openSignUp, user, unreadCount = 0 }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const nav = guest
     ? [
@@ -57,7 +57,7 @@ export function CustomerHeader({ page, setPage, cartCount, logout, guest, openLo
               <button className="text-link header-login" onClick={openLogin}>
                 Log in
               </button>
-              <Button onClick={openLogin}>Sign up</Button>
+              <Button onClick={openSignUp}>Sign up</Button>
             </>
           ) : (
             <>

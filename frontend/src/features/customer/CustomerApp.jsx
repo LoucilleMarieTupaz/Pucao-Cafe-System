@@ -49,6 +49,7 @@ export function CustomerApp({
   onMarkNotificationRead,
   onMarkAllNotificationsRead,
   openLogin,
+  openSignUp,
   logout,
 }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -60,10 +61,10 @@ export function CustomerApp({
     : orders;
   const liveActiveOrder = activeOrder
     ? customerOrders.find(
-        (o) =>
-          (activeOrder.orderID && o.orderID === activeOrder.orderID) ||
-          (activeOrder.orderCode && o.orderCode === activeOrder.orderCode),
-      ) || activeOrder
+      (o) =>
+        (activeOrder.orderID && o.orderID === activeOrder.orderID) ||
+        (activeOrder.orderCode && o.orderCode === activeOrder.orderCode),
+    ) || activeOrder
     : customerOrders[0];
 
   const screens = {
@@ -145,8 +146,9 @@ export function CustomerApp({
           unreadCount={unreadCount}
           user={user}
           guest={isGuest}
-          openLogin={openLogin}
           logout={logout}
+          openLogin={openLogin}
+          openSignUp={openSignUp}
         />
       )}
       {screens[page] || <NotFound go={() => setPage("home")} />}

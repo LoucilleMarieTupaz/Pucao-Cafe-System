@@ -7,7 +7,7 @@ export function Home({ go, products }) {
     <div className="customer-page home-page">
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow light">Pardo, Cebu</span>
+          <span className="eyebrow light">PARDO, CEBU</span>
           <h1>
             Ngapé Ta Bai.
             <br />

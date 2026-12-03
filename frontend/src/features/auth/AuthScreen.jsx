@@ -4,8 +4,8 @@ import { api } from '../../services/api'
 import { DEMO_USERS } from './constants'
 
 
-export function AuthScreen({ onLogin, onBrowse, staffAccounts = [] }) {
-  const [mode, setMode] = useState('login')
+export function AuthScreen({ initialMode = 'login', onLogin, onBrowse, staffAccounts = [] }) {
+  const [mode, setMode] = useState(initialMode)
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -93,7 +93,7 @@ export function AuthScreen({ onLogin, onBrowse, staffAccounts = [] }) {
       <section className="auth-story">
         <div>
           <Logo light />
-          <span className="eyebrow light">CEBU CITY</span>
+          <span className="eyebrow light">PARDO, CEBU</span>
           <h1>
             Your neighborhood
             <br />
@@ -116,7 +116,7 @@ export function AuthScreen({ onLogin, onBrowse, staffAccounts = [] }) {
             <form onSubmit={handleLogin}>
               <span className="eyebrow">WELCOME BACK</span>
               <h2>Log in to Pucào</h2>
-              <p className="muted">Customers, staff, and administrators use the same secure login.</p>
+              <p className="muted"></p>
 
               {error && (
                 <div className="form-error-banner">
@@ -185,7 +185,7 @@ export function AuthScreen({ onLogin, onBrowse, staffAccounts = [] }) {
               <button type="button" className="back-link" onClick={() => { setMode('login'); setError('') }}>
                 ‹ Back to log in
               </button>
-              <span className="eyebrow">CUSTOMER ACCOUNT</span>
+
               <h2>Create your account</h2>
 
               {error && (
