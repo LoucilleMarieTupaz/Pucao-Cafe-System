@@ -1,4 +1,4 @@
-package com.pucaocafe.backend.menu;
+package com.pucaocafe.backend.Entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
@@ -35,6 +35,8 @@ public class Product {
 
     @Column(length = 80)
     private String subheading;
+
+    public Product() {}
 
     public Long getProductID() { return productID; }
     public void setProductID(Long productID) { this.productID = productID; }

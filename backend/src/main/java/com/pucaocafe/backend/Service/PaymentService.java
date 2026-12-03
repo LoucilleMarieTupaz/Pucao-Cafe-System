@@ -1,40 +1,41 @@
-package com.pucaocafe.backend.payment;
+package com.pucaocafe.backend.Service;
 
-import com.pucaocafe.backend.order.CafeOrder;
-import com.pucaocafe.backend.order.OrderRepository;
-import com.pucaocafe.backend.user.NotificationService;
+import com.pucaocafe.backend.Entity.CafeOrder;
+import com.pucaocafe.backend.Entity.Payment;
+import com.pucaocafe.backend.Repository.OrderRepository;
+import com.pucaocafe.backend.Repository.PaymentRepository;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 
-@RestController
-@RequestMapping("/api/payments")
-public class PaymentController {
-
+@Service
+public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
     private final NotificationService notificationService;
 
-    public PaymentController(PaymentRepository paymentRepository, OrderRepository orderRepository, NotificationService notificationService) {
+    public PaymentService(
+            PaymentRepository paymentRepository,
+            OrderRepository orderRepository,
+            NotificationService notificationService) {
         this.paymentRepository = paymentRepository;
         this.orderRepository = orderRepository;
         this.notificationService = notificationService;
     }
 
-    @GetMapping
     public List<Payment> getAllPayments() {
         return paymentRepository.findAllByOrderBySubmittedAtDesc();
     }
 
-    @PostMapping
-    public Payment submitPayment(@RequestBody Payment payment) {
+    public Payment submitPayment(Payment payment) {
         if (payment.getStatus() == null || payment.getStatus().isBlank()) {
             payment.setStatus("Pending");
         }
         payment.setSubmittedAt(OffsetDateTime.now());
+
         Payment saved = paymentRepository.save(payment);
         notifyForPayment(
                 saved,
@@ -45,16 +46,17 @@ public class PaymentController {
                 "Payment Submitted",
                 "A payment of ₱" + saved.getAmount() + " (Ref: " + saved.getReferenceNumber() + ") has been submitted for verification."
         );
+
         return saved;
     }
 
-    @PatchMapping("/{id}/verify")
-    public ResponseEntity<Payment> verifyPayment(@PathVariable Long id, @RequestBody Map<String, String> body) {
+    public ResponseEntity<Payment> verifyPayment(Long id, Map<String, String> body) {
         return paymentRepository.findById(id)
                 .map(existing -> {
                     String status = body.getOrDefault("status", "Successful");
                     existing.setStatus(status);
                     existing.setVerifiedAt(OffsetDateTime.now());
+
                     Payment saved = paymentRepository.save(existing);
                     notifyForPayment(
                             saved,
@@ -65,17 +67,18 @@ public class PaymentController {
                             "Payment " + status,
                             "Payment (Ref: " + saved.getReferenceNumber() + ", Amount: ₱" + saved.getAmount() + ") has been marked " + status + "."
                     );
+
                     return ResponseEntity.ok(saved);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PatchMapping("/{id}/refund")
-    public ResponseEntity<Payment> refundPayment(@PathVariable Long id) {
+    public ResponseEntity<Payment> refundPayment(Long id) {
         return paymentRepository.findById(id)
                 .map(existing -> {
                     existing.setStatus("Refunded");
                     existing.setVerifiedAt(OffsetDateTime.now());
+
                     Payment saved = paymentRepository.save(existing);
                     notifyForPayment(
                             saved,
@@ -86,6 +89,7 @@ public class PaymentController {
                             "Payment Refunded",
                             "Payment (Ref: " + saved.getReferenceNumber() + ", Amount: ₱" + saved.getAmount() + ") has been refunded."
                     );
+
                     return ResponseEntity.ok(saved);
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -103,6 +107,7 @@ public class PaymentController {
         Long userId = order != null ? order.getUserID() : null;
         String email = order != null ? order.getCustomerEmail() : null;
         String orderCode = order != null ? order.getOrderCode() : ("#" + payment.getOrderID());
+
         notificationService.notifyCustomerAndStaff(
                 userId,
                 email,

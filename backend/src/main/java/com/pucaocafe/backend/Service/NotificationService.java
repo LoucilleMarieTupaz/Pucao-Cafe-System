@@ -1,5 +1,9 @@
-package com.pucaocafe.backend.user;
+package com.pucaocafe.backend.Service;
 
+import com.pucaocafe.backend.Entity.AppNotification;
+import com.pucaocafe.backend.Entity.AppUser;
+import com.pucaocafe.backend.Repository.NotificationRepository;
+import com.pucaocafe.backend.Repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;

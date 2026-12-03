@@ -1,40 +1,38 @@
-package com.pucaocafe.backend.menu;
+package com.pucaocafe.backend.Service;
 
+import com.pucaocafe.backend.Entity.Category;
+import com.pucaocafe.backend.Entity.Product;
+import com.pucaocafe.backend.Repository.CategoryRepository;
+import com.pucaocafe.backend.Repository.ProductRepository;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 
-@RestController
-@RequestMapping("/api/menu")
-public class MenuController {
-
+@Service
+public class MenuService {
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
 
-    public MenuController(CategoryRepository categoryRepository, ProductRepository productRepository) {
+    public MenuService(CategoryRepository categoryRepository, ProductRepository productRepository) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
     }
 
-    @GetMapping("/categories")
     public List<Category> getCategories() {
         return categoryRepository.findAllByOrderBySortOrderAscCategoryIDAsc();
     }
 
-    @PostMapping("/categories")
-    public Category createCategory(@RequestBody Category category) {
+    public Category createCategory(Category category) {
         return categoryRepository.save(category);
     }
 
-    @GetMapping("/products")
     public List<Product> getProducts() {
         return productRepository.findByIsArchivedFalseOrderByCategoryIDAscProductIDAsc();
     }
 
-    @PostMapping("/products")
-    public Product createProduct(@RequestBody Product product) {
+    public Product createProduct(Product product) {
         if (product.getIsArchived() == null) product.setIsArchived(false);
         if (product.getIsAvailable() == null) product.setIsAvailable(true);
         if (product.getImageURL() == null) product.setImageURL("");
@@ -42,8 +40,7 @@ public class MenuController {
         return productRepository.save(product);
     }
 
-    @PutMapping("/products/{id}")
-    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody Product updated) {
+    public ResponseEntity<Product> updateProduct(Long id, Product updated) {
         return productRepository.findById(id)
                 .map(existing -> {
                     existing.setCategoryID(updated.getCategoryID());
@@ -58,8 +55,7 @@ public class MenuController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PatchMapping("/products/{id}/availability")
-    public ResponseEntity<Product> toggleAvailability(@PathVariable Long id, @RequestBody Map<String, Boolean> body) {
+    public ResponseEntity<Product> toggleAvailability(Long id, Map<String, Boolean> body) {
         return productRepository.findById(id)
                 .map(existing -> {
                     Boolean available = body.get("isAvailable");
@@ -69,8 +65,7 @@ public class MenuController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/products/{id}")
-    public ResponseEntity<Void> archiveProduct(@PathVariable Long id) {
+    public ResponseEntity<Void> archiveProduct(Long id) {
         return productRepository.findById(id)
                 .map(existing -> {
                     existing.setIsArchived(true);

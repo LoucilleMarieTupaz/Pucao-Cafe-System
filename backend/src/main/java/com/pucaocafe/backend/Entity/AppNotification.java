@@ -1,4 +1,4 @@
-package com.pucaocafe.backend.user;
+package com.pucaocafe.backend.Entity;
 
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;
@@ -26,6 +26,8 @@ public class AppNotification {
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt = OffsetDateTime.now();
+
+    public AppNotification() {}
 
     public Long getNotificationID() { return notificationID; }
     public void setNotificationID(Long notificationID) { this.notificationID = notificationID; }

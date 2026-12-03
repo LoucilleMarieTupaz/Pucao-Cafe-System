@@ -1,26 +1,27 @@
-package com.pucaocafe.backend.user;
+package com.pucaocafe.backend.Service;
 
+import com.pucaocafe.backend.Entity.AppNotification;
+import com.pucaocafe.backend.Entity.AppUser;
+import com.pucaocafe.backend.Repository.NotificationRepository;
+import com.pucaocafe.backend.Repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 
-@RestController
-@RequestMapping("/api")
-public class AuthController {
-
+@Service
+public class AuthService {
     private final UserRepository userRepository;
     private final NotificationRepository notificationRepository;
 
-    public AuthController(UserRepository userRepository, NotificationRepository notificationRepository) {
+    public AuthService(UserRepository userRepository, NotificationRepository notificationRepository) {
         this.userRepository = userRepository;
         this.notificationRepository = notificationRepository;
     }
 
-    @PostMapping("/auth/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> body) {
+    public ResponseEntity<?> login(Map<String, String> body) {
         String email = body.getOrDefault("email", "").trim();
         String password = body.getOrDefault("password", "");
 
@@ -29,21 +30,23 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Incorrect email or password"));
         }
+
         AppUser user = userOpt.get();
         if (!Boolean.TRUE.equals(user.getIsActive())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "This account has been deactivated"));
         }
+
         return ResponseEntity.ok(user);
     }
 
-    @PostMapping("/auth/register")
-    public ResponseEntity<?> register(@RequestBody Map<String, String> body) {
+    public ResponseEntity<?> register(Map<String, String> body) {
         String email = body.getOrDefault("email", "").trim();
         if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("error", "Email is already registered"));
         }
+
         AppUser user = new AppUser();
         user.setFullName(body.getOrDefault("fullName", "Customer"));
         user.setEmail(email);
@@ -51,21 +54,21 @@ public class AuthController {
         user.setPasswordHash(body.getOrDefault("password", ""));
         user.setRole("customer");
         user.setIsActive(true);
+
         return ResponseEntity.ok(userRepository.save(user));
     }
 
-    @GetMapping("/users/staff")
     public List<AppUser> getStaffAccounts() {
         return userRepository.findByRoleInOrderByCreatedAtDesc(List.of("staff", "admin"));
     }
 
-    @PostMapping("/users/staff")
-    public ResponseEntity<?> createStaff(@RequestBody Map<String, String> body) {
+    public ResponseEntity<?> createStaff(Map<String, String> body) {
         String email = body.getOrDefault("email", "").trim();
         if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("error", "Email is already registered"));
         }
+
         AppUser staff = new AppUser();
         staff.setFullName(body.getOrDefault("fullName", "Staff Member"));
         staff.setEmail(email);
@@ -73,46 +76,53 @@ public class AuthController {
         staff.setPasswordHash(body.getOrDefault("password", ""));
         staff.setRole(body.getOrDefault("role", "staff"));
         staff.setIsActive(true);
+
         return ResponseEntity.ok(userRepository.save(staff));
     }
 
-    @PutMapping("/users/{id}")
-    public ResponseEntity<AppUser> updateUser(@PathVariable Long id, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<AppUser> updateUser(Long id, Map<String, Object> body) {
         return userRepository.findById(id)
                 .map(existing -> {
-                    if (body.containsKey("fullName")) existing.setFullName(String.valueOf(body.get("fullName")));
-                    if (body.containsKey("contactNumber")) existing.setContactNumber(String.valueOf(body.get("contactNumber")));
-                    if (body.containsKey("savedAddress")) existing.setSavedAddress(String.valueOf(body.get("savedAddress")));
-                    if (body.containsKey("isActive")) existing.setIsActive(Boolean.valueOf(String.valueOf(body.get("isActive"))));
+                    if (body.containsKey("fullName")) {
+                        existing.setFullName(String.valueOf(body.get("fullName")));
+                    }
+                    if (body.containsKey("contactNumber")) {
+                        existing.setContactNumber(String.valueOf(body.get("contactNumber")));
+                    }
+                    if (body.containsKey("savedAddress")) {
+                        existing.setSavedAddress(String.valueOf(body.get("savedAddress")));
+                    }
+                    if (body.containsKey("isActive")) {
+                        existing.setIsActive(Boolean.valueOf(String.valueOf(body.get("isActive"))));
+                    }
                     return ResponseEntity.ok(userRepository.save(existing));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/notifications/{userId}")
-    public List<AppNotification> getNotifications(@PathVariable Long userId) {
+    public List<AppNotification> getNotifications(Long userId) {
         return notificationRepository.findByUserIDOrderByCreatedAtDesc(userId);
     }
 
-    @PatchMapping("/notifications/{id}/read")
-    public ResponseEntity<AppNotification> markNotificationRead(@PathVariable Long id) {
+    public ResponseEntity<AppNotification> markNotificationRead(Long id) {
         return notificationRepository.findById(id)
-                .map(n -> {
-                    n.setIsRead(true);
-                    return ResponseEntity.ok(notificationRepository.save(n));
+                .map(notification -> {
+                    notification.setIsRead(true);
+                    return ResponseEntity.ok(notificationRepository.save(notification));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PatchMapping("/notifications/user/{userId}/read-all")
-    public ResponseEntity<Void> markAllNotificationsRead(@PathVariable Long userId) {
-        List<AppNotification> list = notificationRepository.findByUserIDOrderByCreatedAtDesc(userId);
-        for (AppNotification n : list) {
-            if (!Boolean.TRUE.equals(n.getIsRead())) {
-                n.setIsRead(true);
+    public ResponseEntity<Void> markAllNotificationsRead(Long userId) {
+        List<AppNotification> notifications = notificationRepository.findByUserIDOrderByCreatedAtDesc(userId);
+
+        for (AppNotification notification : notifications) {
+            if (!Boolean.TRUE.equals(notification.getIsRead())) {
+                notification.setIsRead(true);
             }
         }
-        notificationRepository.saveAll(list);
+
+        notificationRepository.saveAll(notifications);
         return ResponseEntity.noContent().build();
     }
 }

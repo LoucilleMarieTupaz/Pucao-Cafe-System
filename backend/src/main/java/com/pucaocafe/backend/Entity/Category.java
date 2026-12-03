@@ -1,4 +1,4 @@
-package com.pucaocafe.backend.menu;
+package com.pucaocafe.backend.Entity;
 
 import jakarta.persistence.*;
 
@@ -19,6 +19,8 @@ public class Category {
 
     @Column(name = "sort_order", nullable = false)
     private Integer sortOrder = 0;
+
+    public Category() {}
 
     public Long getCategoryID() { return categoryID; }
     public void setCategoryID(Long categoryID) { this.categoryID = categoryID; }
