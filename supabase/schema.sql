@@ -97,52 +97,49 @@ create table if not exists notifications (
 insert into categories (category_id, name, is_active, sort_order) values
   (1, 'Coffee', true, 1),
   (2, 'Non-Coffee', true, 2),
-  (3, 'Food', true, 3),
-  (4, 'Dessert', true, 4),
-  (5, 'Add-Ons', true, 5)
+  (3, 'Refreshers', true, 3),
+  (4, 'Food Corner', true, 4)
 on conflict (category_id) do nothing;
 
 -- Seed Products
 insert into products (product_id, category_id, name, description, price, is_available, image_url, subheading) values
   (1, 1, 'Americano', 'Freshly prepared coffee.', 95, true, '', null),
-  (2, 1, 'Café Latte', 'Freshly prepared coffee.', 110, true, '', null),
-  (3, 1, 'Vanilla Latte', 'Freshly prepared coffee.', 120, true, '', null),
-  (4, 1, 'Spanish Latte', 'Freshly prepared coffee.', 120, true, '', null),
-  (5, 1, 'Café Mocha', 'Freshly prepared coffee.', 135, true, '', null),
-  (6, 1, 'White Mocha', 'Freshly prepared coffee.', 135, true, '', null),
-  (7, 1, 'Orange Espresso', 'Freshly prepared coffee.', 135, true, '', null),
-  (8, 1, 'Caramel Cream Latte', 'Freshly prepared coffee.', 150, true, '', null),
+  (2, 1, 'Café Latte', 'Freshly prepared coffee.', 115, true, '', null),
+  (3, 1, 'Vanilla Latte', 'Freshly prepared coffee.', 125, true, '', null),
+  (4, 1, 'Spanish Latte', 'Freshly prepared coffee.', 125, true, '', null),
+  (5, 1, 'Café Mocha', 'Freshly prepared coffee.', 140, true, '', null),
+  (6, 1, 'White Mocha', 'Freshly prepared coffee.', 140, true, '', null),
+  (7, 1, 'Seasalt Cream Latte', 'Freshly prepared coffee.', 145, true, '', null),
+  (8, 1, 'Vanilla Cream Latte', 'Freshly prepared coffee.', 145, true, '', null),
+  (9, 1, 'Caramel Cream Latte', 'Freshly prepared coffee.', 160, true, '', null),
+  (10, 1, 'White/Mocha Cream Latte', 'Freshly prepared coffee.', 155, true, '', null),
 
-  (9, 2, 'Pucào (Hot)', 'A smooth café favorite.', 110, true, '', null),
-  (10, 2, 'Pucào (Iced)', 'A smooth café favorite.', 115, true, '', null),
-  (11, 2, 'Matcha Latte', 'A smooth café favorite.', 130, true, '', null),
-  (12, 2, 'Matcha Cream Latte', 'A smooth café favorite.', 150, true, '', null),
-  (13, 2, 'Strawberry Matcha', 'A smooth café favorite.', 145, true, '', null),
-  (14, 2, 'Strawberry Ade', 'A bright, refreshing drink.', 75, true, '', 'Refreshers'),
-  (15, 2, 'Passion Fruit Ade', 'A bright, refreshing drink.', 75, true, '', 'Refreshers'),
-  (16, 2, 'Peach Ade', 'A bright, refreshing drink.', 75, true, '', 'Refreshers'),
-  (17, 2, 'Mango Shake', 'A bright, refreshing drink.', 95, true, '', 'Refreshers'),
-  (18, 2, 'Coke in Can', 'A bright, refreshing drink.', 65, true, '', 'Refreshers'),
+  (11, 2, 'Pucào Hot/Iced', 'A smooth café favorite.', 120, true, '', null),
+  (12, 2, 'Mango Yakult', 'A smooth café favorite.', 120, true, '', null),
+  (13, 2, 'Matcha Latte', 'A smooth café favorite.', 135, true, '', null),
+  (14, 2, 'Matcha Cream Latte', 'A smooth café favorite.', 155, true, '', null),
+  (15, 2, 'Strawberry Matcha', 'A smooth café favorite.', 155, true, '', null),
+  (16, 2, 'Strawberry Milk', 'A smooth café favorite.', 105, true, '', null),
+  (17, 2, 'Peach Milk', 'A smooth café favorite.', 105, true, '', null),
 
-  (19, 3, 'Breakfast Overload', 'Made fresh to order.', 245, true, '', null),
-  (20, 3, 'Chicken Waffle (Good for 2)', 'Made fresh to order.', 325, true, '', null),
-  (21, 3, 'Chicken Shots (Honey Garlic)', 'Choose from two serving sizes.', 130, true, '', null),
-  (22, 3, 'Hungarian Waffle', 'Made fresh to order.', 195, true, '', null),
-  (23, 3, 'Banana Pancake', 'Made fresh to order.', 190, true, '', null),
-  (24, 3, 'Clubhouse (Good for 2)', 'Made fresh to order.', 235, true, '', 'Sandwiches'),
-  (25, 3, 'Sandwich Overload', 'Made fresh to order.', 185, true, '', 'Sandwiches'),
-  (26, 3, 'Nashville Chicken', 'Made fresh to order.', 200, true, '', 'Sandwiches'),
+  (18, 3, 'Strawberry Ade', 'A bright, refreshing drink.', 85, true, '', null),
+  (19, 3, 'Passion Fruit Ade', 'A bright, refreshing drink.', 85, true, '', null),
+  (20, 3, 'Peach Ade', 'A bright, refreshing drink.', 85, true, '', null),
+  (21, 3, 'Mango Shake', 'A bright, refreshing drink.', 100, true, '', null),
+  (22, 3, 'Coke in Can', 'A bright, refreshing drink.', 65, true, '', null),
+  (23, 3, 'Bottled Water', 'A bright, refreshing drink.', 20, true, '', null),
 
-  (27, 4, 'Burnt Basque Cheesecake', 'Rich, creamy, and deeply caramelized.', 120, true, '', null),
-  (28, 4, 'Cakes & Cookies', 'Varies on availability.', 0, false, '', null),
+  (24, 4, 'Waffle', 'Freshly prepared starter.', 35, true, '', 'Starters'),
+  (25, 4, 'French Toast', 'Freshly prepared starter.', 85, true, '', 'Starters'),
+  (26, 4, 'Fries (Cheese/Sour Cream/BBQ)', 'Freshly prepared starter.', 75, true, '', 'Starters'),
+  (27, 4, 'Hashbrown', 'Freshly prepared starter.', 40, true, '', 'Starters'),
+  (28, 4, 'Rice', 'Freshly prepared starter.', 20, true, '', 'Starters'),
 
-  (29, 5, 'Rice', 'Add to your order.', 20, true, '', null),
-  (30, 5, 'French Fries', 'Add to your order.', 60, true, '', null),
-  (31, 5, 'Waffle', 'Add to your order.', 35, true, '', null),
-  (32, 5, 'Espresso Shot', 'Add to your order.', 30, true, '', null),
-  (33, 5, 'Hashbrown', 'Add to your order.', 35, true, '', null),
-  (34, 5, 'Sauce (pump)', 'Add to your order.', 15, true, '', null),
-  (35, 5, 'Syrup (pump)', 'Add to your order.', 10, true, '', null)
+  (29, 4, 'Hungarian Waffle', 'Made fresh to order.', 195, true, '', 'All Day Breaky'),
+  (30, 4, 'Chicken Wings', 'Made fresh to order.', 250, true, '', 'All Day Breaky'),
+  (31, 4, 'Chicken Shots (2)', 'Made fresh to order.', 250, true, '', 'All Day Breaky'),
+  (32, 4, 'Chicken Shots Meal', 'Made fresh to order.', 160, true, '', 'All Day Breaky'),
+  (33, 4, 'Spam Overload Meal', 'Made fresh to order.', 160, true, '', 'All Day Breaky')
 on conflict (product_id) do nothing;
 
 select setval('categories_category_id_seq', (select coalesce(max(category_id), 1) from categories));

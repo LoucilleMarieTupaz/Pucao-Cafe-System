@@ -3,25 +3,63 @@ export const peso = (n) => `₱${Number(n || 0).toLocaleString()}`
 export const initialCategories = [
   { categoryID: 1, name: 'Coffee', isActive: true },
   { categoryID: 2, name: 'Non-Coffee', isActive: true },
-  { categoryID: 3, name: 'Food', isActive: true },
-  { categoryID: 4, name: 'Dessert', isActive: true },
-  { categoryID: 5, name: 'Add-Ons', isActive: true },
+  { categoryID: 3, name: 'Refreshers', isActive: true },
+  { categoryID: 4, name: 'Food Corner', isActive: true },
 ]
 
 export const initialProducts = [
-  ...[['Americano', 95], ['Café Latte', 110], ['Vanilla Latte', 120], ['Spanish Latte', 120], ['Café Mocha', 135], ['White Mocha', 135], ['Orange Espresso', 135], ['Caramel Cream Latte', 150]].map((x, i) => ({
+  ...[
+    ['Americano', 95],
+    ['Café Latte', 115],
+    ['Vanilla Latte', 125],
+    ['Spanish Latte', 125],
+    ['Café Mocha', 140],
+    ['White Mocha', 140],
+    ['Seasalt Cream Latte', 145],
+    ['Vanilla Cream Latte', 145],
+    ['Caramel Cream Latte', 160],
+    ['White/Mocha Cream Latte', 155],
+  ].map((x, i) => ({
     productID: i + 1, categoryID: 1, name: String(x[0]), description: 'Freshly prepared coffee.', price: Number(x[1]), isAvailable: true, imageURL: '',
   })),
-  ...[['Pucào (Hot)', 110], ['Pucào (Iced)', 115], ['Matcha Latte', 130], ['Matcha Cream Latte', 150], ['Strawberry Matcha', 145], ['Strawberry Ade', 75], ['Passion Fruit Ade', 75], ['Peach Ade', 75], ['Mango Shake', 95], ['Coke in Can', 65]].map((x, i) => ({
-    productID: i + 9, categoryID: 2, name: String(x[0]), description: i >= 5 ? 'A bright, refreshing drink.' : 'A smooth café favorite.', price: Number(x[1]), isAvailable: true, imageURL: '', subheading: i >= 5 ? 'Refreshers' : undefined,
+  ...[
+    ['Pucào Hot/Iced', 120],
+    ['Mango Yakult', 120],
+    ['Matcha Latte', 135],
+    ['Matcha Cream Latte', 155],
+    ['Strawberry Matcha', 155],
+    ['Strawberry Milk', 105],
+    ['Peach Milk', 105],
+  ].map((x, i) => ({
+    productID: i + 11, categoryID: 2, name: String(x[0]), description: 'A smooth café favorite.', price: Number(x[1]), isAvailable: true, imageURL: '',
   })),
-  ...[['Breakfast Overload', 245], ['Chicken Waffle (Good for 2)', 325], ['Chicken Shots (Honey Garlic)', 130], ['Hungarian Waffle', 195], ['Banana Pancake', 190], ['Clubhouse (Good for 2)', 235], ['Sandwich Overload', 185], ['Nashville Chicken', 200]].map((x, i) => ({
-    productID: i + 19, categoryID: 3, name: String(x[0]), description: i === 2 ? 'Choose from two serving sizes.' : 'Made fresh to order.', price: Number(x[1]), isAvailable: true, imageURL: '', subheading: i >= 5 ? 'Sandwiches' : undefined,
+  ...[
+    ['Strawberry Ade', 85],
+    ['Passion Fruit Ade', 85],
+    ['Peach Ade', 85],
+    ['Mango Shake', 100],
+    ['Coke in Can', 65],
+    ['Bottled Water', 20],
+  ].map((x, i) => ({
+    productID: i + 18, categoryID: 3, name: String(x[0]), description: 'A bright, refreshing drink.', price: Number(x[1]), isAvailable: true, imageURL: '',
   })),
-  { productID: 27, categoryID: 4, name: 'Burnt Basque Cheesecake', description: 'Rich, creamy, and deeply caramelized.', price: 120, isAvailable: true, imageURL: '' },
-  { productID: 28, categoryID: 4, name: 'Cakes & Cookies', description: 'Varies on availability.', price: 0, isAvailable: false, imageURL: '' },
-  ...[['Rice', 20], ['French Fries', 60], ['Waffle', 35], ['Espresso Shot', 30], ['Hashbrown', 35], ['Sauce (pump)', 15], ['Syrup (pump)', 10]].map((x, i) => ({
-    productID: i + 29, categoryID: 5, name: String(x[0]), description: 'Add to your order.', price: Number(x[1]), isAvailable: true, imageURL: '',
+  ...[
+    ['Waffle', 35],
+    ['French Toast', 85],
+    ['Fries (Cheese/Sour Cream/BBQ)', 75],
+    ['Hashbrown', 40],
+    ['Rice', 20],
+  ].map((x, i) => ({
+    productID: i + 24, categoryID: 4, name: String(x[0]), description: 'Freshly prepared starter.', price: Number(x[1]), isAvailable: true, imageURL: '', subheading: 'Starters',
+  })),
+  ...[
+    ['Hungarian Waffle', 195],
+    ['Chicken Wings', 250],
+    ['Chicken Shots (2)', 250],
+    ['Chicken Shots Meal', 160],
+    ['Spam Overload Meal', 160],
+  ].map((x, i) => ({
+    productID: i + 29, categoryID: 4, name: String(x[0]), description: 'Made fresh to order.', price: Number(x[1]), isAvailable: true, imageURL: '', subheading: 'All Day Breaky',
   })),
 ]
 

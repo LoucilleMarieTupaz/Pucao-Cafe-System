@@ -80,7 +80,7 @@ export function Home({ go, products }) {
                 </div>
               ) : (
                 <div className="product-placeholder">
-                  <Icon name={p.categoryID === 3 ? 'box' : 'coffee'} size={30} />
+                  <Icon name={p.categoryID === 4 ? 'box' : 'coffee'} size={30} />
                 </div>
               )}
               <div>

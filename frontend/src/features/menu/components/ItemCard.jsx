@@ -11,7 +11,7 @@ export function ItemCard({ product, onAdd }) {
         </div>
       ) : (
         <div className="item-img product-placeholder">
-          <Icon name={product.categoryID === 3 || product.categoryID === 5 ? 'box' : 'coffee'} size={32} />
+          <Icon name={product.categoryID === 4 ? 'box' : 'coffee'} size={32} />
           <StatusBadge>{product.isAvailable ? 'Available' : 'Unavailable'}</StatusBadge>
         </div>
       )}
@@ -22,7 +22,7 @@ export function ItemCard({ product, onAdd }) {
         </div>
         <div className="item-foot">
           {product.price > 0 ? (
-            <b>{product.name.includes('Chicken Shots') ? `From ${peso(product.price)}` : peso(product.price)}</b>
+            <b>{peso(product.price)}</b>
           ) : (
             <span className="price-unavailable">Price unavailable</span>
           )}
