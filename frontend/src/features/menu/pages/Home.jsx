@@ -9,11 +9,11 @@ export function Home({ go, products }) {
         <div className="hero-copy">
           <span className="eyebrow light">Pardo, Cebu</span>
           <h1>
-            Ngapé.
+            Ngapé Ta Bai.
             <br />
-            Ta.
+        
           </h1>
-          <p>Cozy café favorites, ready when you are. Order ahead for pickup or have it delivered to your door.</p>
+          <p>Good coffee, comforting food, and zero hassle—order ahead for a quick pickup or get your Pucào favorites delivered to you anytime.</p>
           <Button variant="cream" onClick={() => go('menu')}>
             Explore the menu <Icon name="arrow" />
           </Button>
