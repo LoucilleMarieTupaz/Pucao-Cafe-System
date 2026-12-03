@@ -21,7 +21,7 @@ export function SiteFooter() {
         <dl>
           <div>
             <dt>Phone</dt>
-            <dd>(032) 412 8722</dd>
+            <dd>0995 835 9703</dd>
           </div>
           <div>
             <dt>Email</dt>
@@ -29,7 +29,7 @@ export function SiteFooter() {
           </div>
           <div>
             <dt>Address</dt>
-            <dd>Cebu City, Philippines</dd>
+            <dd>Upper Genes Compound, Quiot, Pardo, Cebu City</dd>
           </div>
         </dl>
       </div>

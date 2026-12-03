@@ -4,10 +4,14 @@ import { api } from '../services/api'
 export function useAuth() {
   const [user, setUser] = useState(null)
   const [showAuth, setShowAuth] = useState(false)
+  const [authMode, setAuthMode] = useState('login')
 
   const role = user?.role || 'guest'
 
-  const openAuth = () => setShowAuth(true)
+  const openAuth = (mode = 'login') => {
+    setAuthMode(mode === 'register' ? 'register' : 'login')
+    setShowAuth(true)
+  }
   const login = (loggedInUser) => {
     setUser(loggedInUser)
     setShowAuth(false)
@@ -18,6 +22,7 @@ export function useAuth() {
   }
   const logout = () => {
     setUser(null)
+    setAuthMode('login')
     setShowAuth(true)
   }
 
@@ -31,5 +36,5 @@ export function useAuth() {
     }
   }
 
-  return { user, role, showAuth, openAuth, login, browseAsGuest, logout, saveProfile }
+  return { user, role, showAuth, authMode, openAuth, login, browseAsGuest, logout, saveProfile }
 }

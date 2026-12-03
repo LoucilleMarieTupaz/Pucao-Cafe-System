@@ -53,6 +53,7 @@ export default function App() {
   if (auth.showAuth) {
     return (
       <AuthScreen
+        initialMode={auth.authMode}
         staffAccounts={staff.staffAccounts}
         onLogin={(loggedInUser) => {
           auth.login(loggedInUser)
@@ -119,8 +120,9 @@ export default function App() {
       onSaveProfile={auth.saveProfile}
       onMarkNotificationRead={orderData.markNotificationRead}
       onMarkAllNotificationsRead={orderData.markAllNotificationsRead}
-      openLogin={auth.openAuth}
+      openLogin={() => auth.openAuth('login')}
       logout={auth.logout}
+      openSignUp={() => auth.openAuth('register')}
     />
   )
 }
