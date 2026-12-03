@@ -11,6 +11,7 @@ import { MenuManagement } from './pages/MenuManagement'
 import { Settings } from './pages/Settings'
 import { Reports } from './pages/Reports'
 import { Accounts } from './pages/Accounts'
+import { Notifications } from '../order/pages/Notifications'
 import { adminNav, staffNav } from './constants'
 
 export function StaffApp({
@@ -22,11 +23,12 @@ export function StaffApp({
   payments,
   zones,
   staffAccounts,
+  notifications = [],
+  unreadCount = 0,
   onToggleAvailability,
   onSaveProduct,
   onArchiveProduct,
   onCreateCategory,
-  onRefresh,
   onUpdateOrderStatus,
   onVerifyPayment,
   onRefundPayment,
@@ -34,17 +36,21 @@ export function StaffApp({
   onToggleZone,
   onCreateStaff,
   onToggleStaff,
+  onMarkNotificationRead,
+  onMarkAllNotificationsRead,
   logout,
 }) {
   const [page, setPage] = useState('dashboard')
   const [navOpen, setNavOpen] = useState(false)
-  const title = [...staffNav, ...adminNav].find((x) => x[0] === page)?.[1] || 'Dashboard'
+  const title = page === 'notifications'
+    ? 'Notifications'
+    : [...staffNav, ...adminNav].find((x) => x[0] === page)?.[1] || 'Dashboard'
 
   const content = {
     dashboard: <Dashboard role={role} go={setPage} orders={orders} payments={payments} />,
     'staff-orders': <StaffOrders orders={orders} onUpdateStatus={onUpdateOrderStatus} onVerifyPayment={onVerifyPayment} />,
-    pickups: <ScheduleList kind="Pickup" orders={orders} />,
-    deliveries: <ScheduleList kind="Delivery" orders={orders} />,
+    pickups: <ScheduleList kind="Pickup" orders={orders} onUpdateStatus={onUpdateOrderStatus} onVerifyPayment={onVerifyPayment} />,
+    deliveries: <ScheduleList kind="Delivery" orders={orders} onUpdateStatus={onUpdateOrderStatus} onVerifyPayment={onVerifyPayment} />,
     availability: <Availability products={products} categories={categories} onToggleAvailability={onToggleAvailability} />,
     payments: <Payments payments={payments} orders={orders} onVerifyPayment={onVerifyPayment} onRefundPayment={onRefundPayment} />,
     'menu-management': (
@@ -59,6 +65,13 @@ export function StaffApp({
     settings: <Settings zones={zones} onSaveZone={onSaveZone} onToggleZone={onToggleZone} />,
     reports: <Reports orders={orders} />,
     accounts: <Accounts staffAccounts={staffAccounts} onCreateStaff={onCreateStaff} onToggleStaff={onToggleStaff} />,
+    notifications: (
+      <Notifications
+        notifications={notifications}
+        onMarkRead={onMarkNotificationRead}
+        onMarkAllRead={onMarkAllNotificationsRead}
+      />
+    ),
   }
 
   return (
@@ -66,7 +79,13 @@ export function StaffApp({
       <SideNav role={role} user={user} page={page} setPage={(p) => { setPage(p); setNavOpen(false) }} logout={logout} />
       <div className="side-scrim" onClick={() => setNavOpen(false)} />
       <main>
-        <StaffTop title={title} role={role} toggleNav={() => setNavOpen(!navOpen)} onRefresh={onRefresh} />
+        <StaffTop
+          title={title}
+          role={role}
+          toggleNav={() => setNavOpen(!navOpen)}
+          onOpenNotifications={() => setPage('notifications')}
+          unreadCount={unreadCount}
+        />
         {content[page] || <NotFound go={() => setPage('dashboard')} />}
       </main>
     </div>

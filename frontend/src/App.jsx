@@ -8,7 +8,7 @@ import { useCatalog } from './hooks/useCatalog'
 import { useOrders } from './hooks/useOrders'
 import { useStaffAccounts } from './hooks/useStaffAccounts'
 
-const POLL_INTERVAL_MS = 5000
+const POLL_INTERVAL_MS = 2000
 
 export default function App() {
   const auth = useAuth()
@@ -74,11 +74,12 @@ export default function App() {
         payments={orderData.payments}
         zones={catalog.zones}
         staffAccounts={staff.staffAccounts}
+        notifications={orderData.notifications}
+        unreadCount={orderData.unreadCount}
         onToggleAvailability={catalog.toggleAvailability}
         onSaveProduct={catalog.saveProduct}
         onArchiveProduct={catalog.archiveProduct}
         onCreateCategory={catalog.createCategory}
-        onRefresh={refreshAll}
         onUpdateOrderStatus={orderData.updateOrderStatus}
         onVerifyPayment={orderData.verifyPayment}
         onRefundPayment={orderData.refundPayment}
@@ -86,6 +87,8 @@ export default function App() {
         onToggleZone={catalog.toggleZone}
         onCreateStaff={staff.createStaff}
         onToggleStaff={staff.toggleStaff}
+        onMarkNotificationRead={orderData.markNotificationRead}
+        onMarkAllNotificationsRead={orderData.markAllNotificationsRead}
         logout={auth.logout}
       />
     )
@@ -114,6 +117,8 @@ export default function App() {
       onSubmitPayment={handleSubmitPayment}
       onUpdateOrderStatus={orderData.updateOrderStatus}
       onSaveProfile={auth.saveProfile}
+      onMarkNotificationRead={orderData.markNotificationRead}
+      onMarkAllNotificationsRead={orderData.markAllNotificationsRead}
       openLogin={auth.openAuth}
       logout={auth.logout}
     />

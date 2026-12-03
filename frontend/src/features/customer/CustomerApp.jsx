@@ -46,6 +46,8 @@ export function CustomerApp({
   onSubmitPayment,
   onUpdateOrderStatus,
   onSaveProfile,
+  onMarkNotificationRead,
+  onMarkAllNotificationsRead,
   openLogin,
   logout,
 }) {
@@ -56,6 +58,13 @@ export function CustomerApp({
   const customerOrders = user?.email
     ? orders.filter((o) => !o.customerEmail || o.customerEmail === user.email)
     : orders;
+  const liveActiveOrder = activeOrder
+    ? customerOrders.find(
+        (o) =>
+          (activeOrder.orderID && o.orderID === activeOrder.orderID) ||
+          (activeOrder.orderCode && o.orderCode === activeOrder.orderCode),
+      ) || activeOrder
+    : customerOrders[0];
 
   const screens = {
     home: <Home go={setPage} products={products} />,
@@ -80,7 +89,7 @@ export function CustomerApp({
     ),
     payment: (
       <Payment
-        order={activeOrder}
+        order={liveActiveOrder}
         go={setPage}
         onSubmitPayment={onSubmitPayment}
       />
@@ -88,9 +97,11 @@ export function CustomerApp({
     "payment-waiting": <PaymentWaiting go={setPage} />,
     "payment-failed": <PaymentFailed go={setPage} />,
     confirmation: (
-      <Confirmation order={activeOrder} reference={reference} go={setPage} />
+      <Confirmation order={liveActiveOrder} reference={reference} go={setPage} />
     ),
-    orders: (
+    orders: isGuest ? (
+      <LoginGate openLogin={openLogin} />
+    ) : (
       <MyOrders
         orders={customerOrders}
         go={setPage}
@@ -112,10 +123,16 @@ export function CustomerApp({
       />
     ),
     tracking: (
-      <Tracking order={activeOrder || customerOrders[0]} go={setPage} />
+      <Tracking order={liveActiveOrder} go={setPage} />
     ),
     profile: <Profile user={user} onSaveProfile={onSaveProfile} />,
-    notifications: <Notifications notifications={notifications} />,
+    notifications: (
+      <Notifications
+        notifications={notifications}
+        onMarkRead={onMarkNotificationRead}
+        onMarkAllRead={onMarkAllNotificationsRead}
+      />
+    ),
   };
 
   return (

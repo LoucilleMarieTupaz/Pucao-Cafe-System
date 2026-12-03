@@ -1,6 +1,6 @@
-import { Button, Icon } from '../../../components/ui/index'
+import { Icon } from '../../../components/ui/index'
 
-export function StaffTop({ title, role, toggleNav, onRefresh }) {
+export function StaffTop({ title, role, toggleNav, onOpenNotifications, unreadCount = 0 }) {
   return (
     <header className="staff-top">
       <button className="mobile-menu" onClick={toggleNav}>
@@ -11,11 +11,9 @@ export function StaffTop({ title, role, toggleNav, onRefresh }) {
         <h1>{title}</h1>
       </div>
       <div className="top-actions">
-        <Button variant="outline" onClick={onRefresh} className="btn-sm">
-          Refresh
-        </Button>
-        <button className="icon-btn" aria-label="Notifications">
+        <button className="icon-btn" aria-label="Notifications" onClick={onOpenNotifications}>
           <Icon name="bell" />
+          {unreadCount > 0 && <i className="dot" />}
         </button>
       </div>
     </header>

@@ -27,6 +27,8 @@ export const api = {
   createStaffAccount: (payload) => request('/users/staff', { method: 'POST', body: JSON.stringify(payload) }),
   updateUser: (id, payload) => request(`/users/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   getNotifications: (userId) => request(`/notifications/${userId}`),
+  markNotificationRead: (id) => request(`/notifications/${id}/read`, { method: 'PATCH' }),
+  markAllNotificationsRead: (userId) => request(`/notifications/user/${userId}/read-all`, { method: 'PATCH' }),
 
   // Menu
   getCategories: () => request('/menu/categories'),

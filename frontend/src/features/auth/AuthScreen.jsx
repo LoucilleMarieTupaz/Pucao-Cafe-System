@@ -168,13 +168,6 @@ export function AuthScreen({ onLogin, onBrowse, staffAccounts = [] }) {
                 </div>
               )}
 
-              <div className="helper" style={{ marginTop: 14 }}>
-                Demo accounts (password: <b>pucao1234</b>):{' '}
-                <button type="button" className="text-link" onClick={() => { setEmail('customer@pucao.ph'); setPassword('pucao1234') }}>Customer</button> ·{' '}
-                <button type="button" className="text-link" onClick={() => { setEmail('staff@pucao.ph'); setPassword('pucao1234') }}>Staff</button> ·{' '}
-                <button type="button" className="text-link" onClick={() => { setEmail('admin@pucao.ph'); setPassword('pucao1234') }}>Admin</button>
-              </div>
-
               <p className="auth-switch">
                 New to Pucào?{' '}
                 <button type="button" onClick={() => { setMode('register'); setError(''); setDeactivated(false) }}>

@@ -93,4 +93,26 @@ public class AuthController {
     public List<AppNotification> getNotifications(@PathVariable Long userId) {
         return notificationRepository.findByUserIDOrderByCreatedAtDesc(userId);
     }
+
+    @PatchMapping("/notifications/{id}/read")
+    public ResponseEntity<AppNotification> markNotificationRead(@PathVariable Long id) {
+        return notificationRepository.findById(id)
+                .map(n -> {
+                    n.setIsRead(true);
+                    return ResponseEntity.ok(notificationRepository.save(n));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/notifications/user/{userId}/read-all")
+    public ResponseEntity<Void> markAllNotificationsRead(@PathVariable Long userId) {
+        List<AppNotification> list = notificationRepository.findByUserIDOrderByCreatedAtDesc(userId);
+        for (AppNotification n : list) {
+            if (!Boolean.TRUE.equals(n.getIsRead())) {
+                n.setIsRead(true);
+            }
+        }
+        notificationRepository.saveAll(list);
+        return ResponseEntity.noContent().build();
+    }
 }
