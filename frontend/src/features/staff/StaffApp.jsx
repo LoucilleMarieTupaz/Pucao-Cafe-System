@@ -1,0 +1,74 @@
+import { useState } from 'react'
+import { NotFound } from '../../components/ui/index'
+import { SideNav } from './components/SideNav'
+import { StaffTop } from './components/StaffTop'
+import { Dashboard } from './pages/Dashboard'
+import { StaffOrders } from './pages/StaffOrders'
+import { ScheduleList } from './pages/ScheduleList'
+import { Availability } from './pages/Availability'
+import { Payments } from './pages/Payments'
+import { MenuManagement } from './pages/MenuManagement'
+import { Settings } from './pages/Settings'
+import { Reports } from './pages/Reports'
+import { Accounts } from './pages/Accounts'
+import { adminNav, staffNav } from './constants'
+
+export function StaffApp({
+  role,
+  user,
+  products,
+  categories,
+  orders,
+  payments,
+  zones,
+  staffAccounts,
+  onToggleAvailability,
+  onSaveProduct,
+  onArchiveProduct,
+  onCreateCategory,
+  onRefresh,
+  onUpdateOrderStatus,
+  onVerifyPayment,
+  onRefundPayment,
+  onSaveZone,
+  onToggleZone,
+  onCreateStaff,
+  onToggleStaff,
+  logout,
+}) {
+  const [page, setPage] = useState('dashboard')
+  const [navOpen, setNavOpen] = useState(false)
+  const title = [...staffNav, ...adminNav].find((x) => x[0] === page)?.[1] || 'Dashboard'
+
+  const content = {
+    dashboard: <Dashboard role={role} go={setPage} orders={orders} payments={payments} />,
+    'staff-orders': <StaffOrders orders={orders} onUpdateStatus={onUpdateOrderStatus} onVerifyPayment={onVerifyPayment} />,
+    pickups: <ScheduleList kind="Pickup" orders={orders} />,
+    deliveries: <ScheduleList kind="Delivery" orders={orders} />,
+    availability: <Availability products={products} categories={categories} onToggleAvailability={onToggleAvailability} />,
+    payments: <Payments payments={payments} orders={orders} onVerifyPayment={onVerifyPayment} onRefundPayment={onRefundPayment} />,
+    'menu-management': (
+      <MenuManagement
+        products={products}
+        categories={categories}
+        onSaveProduct={onSaveProduct}
+        onArchiveProduct={onArchiveProduct}
+        onCreateCategory={onCreateCategory}
+      />
+    ),
+    settings: <Settings zones={zones} onSaveZone={onSaveZone} onToggleZone={onToggleZone} />,
+    reports: <Reports orders={orders} />,
+    accounts: <Accounts staffAccounts={staffAccounts} onCreateStaff={onCreateStaff} onToggleStaff={onToggleStaff} />,
+  }
+
+  return (
+    <div className={`staff-shell ${navOpen ? 'nav-open' : ''}`}>
+      <SideNav role={role} user={user} page={page} setPage={(p) => { setPage(p); setNavOpen(false) }} logout={logout} />
+      <div className="side-scrim" onClick={() => setNavOpen(false)} />
+      <main>
+        <StaffTop title={title} role={role} toggleNav={() => setNavOpen(!navOpen)} onRefresh={onRefresh} />
+        {content[page] || <NotFound go={() => setPage('dashboard')} />}
+      </main>
+    </div>
+  )
+}
