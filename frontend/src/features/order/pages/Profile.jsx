@@ -10,7 +10,7 @@ export function Profile({ user, onSaveProfile }) {
 
   const initials = (fullName || 'PU')
     .split(' ')
-    .map((s) => s[0])
+    .map((namePart) => namePart[0])
     .join('')
     .slice(0, 2)
     .toUpperCase()
@@ -36,20 +36,36 @@ export function Profile({ user, onSaveProfile }) {
           <div className="two-col">
             <div>
               <label>Full name</label>
-              <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your full name" />
+              <input
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                placeholder="Enter your full name"
+              />
             </div>
             <div>
               <label>Contact number</label>
-              <input value={contactNumber} onChange={(e) => setContactNumber(e.target.value)} placeholder="09XX XXX XXXX" />
+              <input
+                value={contactNumber}
+                onChange={(event) => setContactNumber(event.target.value)}
+                placeholder="09XX XXX XXXX"
+              />
             </div>
           </div>
           <label>Email address</label>
           <input type="email" value={email} disabled placeholder="name@email.com" />
           <label>Saved delivery address</label>
-          <textarea value={savedAddress} onChange={(e) => setSavedAddress(e.target.value)} placeholder="Enter a Cebu City address" />
+          <textarea
+            value={savedAddress}
+            onChange={(event) => setSavedAddress(event.target.value)}
+            placeholder="Enter a Cebu City address"
+          />
           <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 12 }}>
             <Button onClick={handleSave}>Save changes</Button>
-            {saved && <span className="muted" style={{ fontSize: 13 }}>Profile saved!</span>}
+            {saved && (
+              <span className="muted" style={{ fontSize: 13 }}>
+                Profile saved!
+              </span>
+            )}
           </div>
         </div>
       </section>

@@ -2,11 +2,18 @@ import { useState } from 'react'
 import { Button, Icon, Modal, StatusBadge } from '../../../components/ui/index'
 import { peso } from '../../../data/seed'
 
-export function OrderDetailModal({ order, onClose, onUpdateStatus, onVerifyPayment, onOrderUpdated }) {
+export function OrderDetailModal({
+  order,
+  onClose,
+  onUpdateStatus,
+  onVerifyPayment,
+  onOrderUpdated,
+}) {
   const [reason, setReason] = useState('')
+
   if (!order) return null
 
-  const next = {
+  const nextStatuses = {
     Pending: 'Confirmed',
     Confirmed: 'Preparing',
     Preparing: order.fulfillmentType === 'Delivery' ? 'Out for Delivery' : 'Ready for Pickup',
@@ -14,11 +21,34 @@ export function OrderDetailModal({ order, onClose, onUpdateStatus, onVerifyPayme
     'Out for Delivery': 'Completed',
   }
 
-  const advance = async () => {
-    const ns = next[order.status]
-    if (!ns || !onUpdateStatus) return
-    await onUpdateStatus(order.orderID, ns)
-    onOrderUpdated?.({ ...order, status: ns })
+  const nextStatus = nextStatuses[order.status]
+  const fulfillmentDetails =
+    order.fulfillmentType === 'Pickup'
+      ? `${order.pickupDate} · ${order.pickupSlot}`
+      : [
+        order.deliveryAddress,
+        order.deliveryLandmark && `Landmark: ${order.deliveryLandmark}`,
+        order.deliveryInstructions && `Notes: ${order.deliveryInstructions}`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+
+  async function handleAdvanceStatus() {
+    if (!nextStatus || !onUpdateStatus) return
+
+    await onUpdateStatus(order.orderID, nextStatus)
+    onOrderUpdated?.({ ...order, status: nextStatus })
+  }
+
+  async function handleCancelOrder() {
+    await onUpdateStatus(order.orderID, 'Cancelled', reason.trim())
+    onOrderUpdated?.({ ...order, status: 'Cancelled' })
+    setReason('')
+  }
+
+  async function handleVerifyPayment() {
+    await onVerifyPayment(order.paymentID, order.orderID, 'Successful')
+    onOrderUpdated?.({ ...order, paymentStatus: 'Successful' })
   }
 
   return (
@@ -32,13 +62,7 @@ export function OrderDetailModal({ order, onClose, onUpdateStatus, onVerifyPayme
         <div>
           <span>FULFILLMENT</span>
           <b>{order.fulfillmentType}</b>
-          <small>
-            {order.fulfillmentType === 'Pickup'
-              ? `${order.pickupDate} · ${order.pickupSlot}`
-              : [order.deliveryAddress, order.deliveryLandmark && `Landmark: ${order.deliveryLandmark}`, order.deliveryInstructions && `Notes: ${order.deliveryInstructions}`]
-                  .filter(Boolean)
-                  .join(' · ')}
-          </small>
+          <small>{fulfillmentDetails}</small>
         </div>
         <StatusBadge>{order.status}</StatusBadge>
       </div>
@@ -46,13 +70,18 @@ export function OrderDetailModal({ order, onClose, onUpdateStatus, onVerifyPayme
       {order.items?.length > 0 && (
         <div className="detail-items">
           <h3>Items</h3>
-          {order.items.map((item, idx) => (
-            <p key={idx}>
+          {order.items.map((item, index) => (
+            <p key={index}>
               <span>
                 {item.quantity}× {item.productName || item.name}
                 {item.optionsSummary && <small>{item.optionsSummary}</small>}
               </span>
-              <b>{peso((Number(item.unitPrice || item.price) + Number(item.optionTotal || 0)) * item.quantity)}</b>
+              <b>
+                {peso(
+                  (Number(item.unitPrice || item.price) + Number(item.optionTotal || 0)) *
+                    item.quantity
+                )}
+              </b>
             </p>
           ))}
           <p className="detail-total">
@@ -65,28 +94,24 @@ export function OrderDetailModal({ order, onClose, onUpdateStatus, onVerifyPayme
       {onUpdateStatus && order.status !== 'Completed' && order.status !== 'Cancelled' && (
         <div className="cancel-box">
           <label>Cancellation reason (required to cancel)</label>
-          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Enter a reason" />
+          <input
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            placeholder="Enter a reason"
+          />
         </div>
       )}
 
       <div className="modal-foot split">
         {onUpdateStatus && order.status !== 'Completed' && order.status !== 'Cancelled' ? (
-          <Button
-            variant="danger"
-            disabled={!reason.trim()}
-            onClick={async () => {
-              await onUpdateStatus(order.orderID, 'Cancelled', reason.trim())
-              onOrderUpdated?.({ ...order, status: 'Cancelled' })
-              setReason('')
-            }}
-          >
+          <Button variant="danger" disabled={!reason.trim()} onClick={handleCancelOrder}>
             Cancel order
           </Button>
         ) : (
           <span />
         )}
 
-        {onUpdateStatus && next[order.status] && (
+        {onUpdateStatus && nextStatus && (
           <div className="advance-action">
             {order.status === 'Pending' && order.paymentStatus !== 'Successful' && (
               <>
@@ -96,20 +121,18 @@ export function OrderDetailModal({ order, onClose, onUpdateStatus, onVerifyPayme
                     : 'Customer has not submitted QR payment reference yet.'}
                 </small>
                 {order.paymentID && onVerifyPayment && (
-                  <Button
-                    variant="outline"
-                    onClick={async () => {
-                      await onVerifyPayment(order.paymentID, order.orderID, 'Successful')
-                      onOrderUpdated?.({ ...order, paymentStatus: 'Successful' })
-                    }}
-                  >
+                  <Button variant="outline" onClick={handleVerifyPayment}>
                     <Icon name="check" size={16} /> Verify Payment Now
                   </Button>
                 )}
               </>
             )}
-            <Button disabled={order.status === 'Pending' && order.paymentStatus !== 'Successful'} onClick={advance}>
-              {order.status === 'Pending' ? 'Accept Order' : `Mark ${next[order.status]}`} <Icon name="arrow" />
+            <Button
+              disabled={order.status === 'Pending' && order.paymentStatus !== 'Successful'}
+              onClick={handleAdvanceStatus}
+            >
+              {order.status === 'Pending' ? 'Accept Order' : `Mark ${nextStatus}`}{' '}
+              <Icon name="arrow" />
             </Button>
           </div>
         )}

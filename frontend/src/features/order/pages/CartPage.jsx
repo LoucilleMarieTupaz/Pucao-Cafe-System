@@ -2,7 +2,41 @@ import { Button, Icon } from '../../../components/ui/index'
 import { peso } from '../../../data/seed'
 
 export function CartPage({ cart, setCart, go }) {
-  const subtotal = cart.reduce((a, i) => a + (i.price + i.optionTotal) * i.quantity, 0)
+  const subtotal = cart.reduce(
+    (total, item) => total + (item.price + item.optionTotal) * item.quantity,
+    0
+  )
+
+  function handleRemoveItem(index) {
+    setCart((currentCart) => currentCart.filter((item, itemIndex) => itemIndex !== index))
+  }
+
+  function handleDecreaseQuantity(index) {
+    setCart((currentCart) =>
+      currentCart.map((item, itemIndex) => {
+        if (itemIndex !== index) return item
+
+        return {
+          ...item,
+          quantity: Math.max(1, item.quantity - 1),
+        }
+      })
+    )
+  }
+
+  function handleIncreaseQuantity(index) {
+    setCart((currentCart) =>
+      currentCart.map((item, itemIndex) => {
+        if (itemIndex !== index) return item
+
+        return {
+          ...item,
+          quantity: item.quantity + 1,
+        }
+      })
+    )
+  }
+
   return (
     <div className="customer-page content-page narrow-page">
       <div className="page-title-row">
@@ -33,33 +67,37 @@ export function CartPage({ cart, setCart, go }) {
                 Clear cart
               </button>
             </div>
-            {cart.map((item, ix) => (
-              <div className="cart-item" key={ix}>
+
+            {cart.map((item, index) => (
+              <div className="cart-item" key={index}>
                 {item.imageURL ? (
                   <img src={item.imageURL} alt={item.name} />
                 ) : (
-                  <div className="admin-product-placeholder" style={{ width: 80, height: 80 }}>
+                  <div
+                    className="admin-product-placeholder"
+                    style={{ width: 80, height: 80 }}
+                  >
                     <Icon name={item.categoryID === 4 ? 'box' : 'coffee'} size={24} />
                   </div>
                 )}
+
                 <div className="grow">
                   <h3>{item.name}</h3>
                   <p>
                     {item.options.join(', ') || 'Regular'}
                     {item.notes && ` · “${item.notes}”`}
                   </p>
-                  <button className="remove" onClick={() => setCart(cart.filter((_, i) => i !== ix))}>
+                  <button className="remove" onClick={() => handleRemoveItem(index)}>
                     Remove
                   </button>
                 </div>
+
                 <div className="cart-right">
                   <b>{peso((item.price + item.optionTotal) * item.quantity)}</b>
                   <div className="stepper small">
-                    <button onClick={() => setCart(cart.map((x, i) => (i === ix ? { ...x, quantity: Math.max(1, x.quantity - 1) } : x)))}>
-                      −
-                    </button>
+                    <button onClick={() => handleDecreaseQuantity(index)}>−</button>
                     <b>{item.quantity}</b>
-                    <button onClick={() => setCart(cart.map((x, i) => (i === ix ? { ...x, quantity: x.quantity + 1 } : x)))}>+</button>
+                    <button onClick={() => handleIncreaseQuantity(index)}>+</button>
                   </div>
                 </div>
               </div>
