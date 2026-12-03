@@ -3,11 +3,14 @@ import { Button, Icon, Modal } from '../../../components/ui/index'
 import { peso } from '../../../data/seed'
 
 export function CustomizeModal({ product, onClose, onAdd }) {
-  const [qty, setQty] = useState(1)
-  const [opts, setOpts] = useState([])
+  const [quantity, setQuantity] = useState(1)
+  const [selectedOptions, setSelectedOptions] = useState([])
   const [notes, setNotes] = useState('')
+
   const isDrink = product.categoryID === 1 || product.categoryID === 2 || product.categoryID === 3
   const isFood = product.categoryID === 4
+  const basePrice = Number(product.price)
+
   const options = isDrink
     ? [
         { name: 'Espresso Shot', price: 30 },
@@ -23,8 +26,42 @@ export function CustomizeModal({ product, onClose, onAdd }) {
         ]
       : []
 
-  const basePrice = Number(product.price)
-  const optionTotal = options.filter((o) => opts.includes(o.name)).reduce((a, o) => a + o.price, 0)
+  const optionTotal = options
+    .filter((option) => selectedOptions.includes(option.name))
+    .reduce((total, option) => total + option.price, 0)
+
+  function handleToggleOption(optionName) {
+    setSelectedOptions((currentOptions) => {
+      if (currentOptions.includes(optionName)) {
+        return currentOptions.filter((option) => option !== optionName)
+      }
+
+      return [...currentOptions, optionName]
+    })
+  }
+
+  function handleDecreaseQuantity() {
+    setQuantity((currentQuantity) => Math.max(1, currentQuantity - 1))
+  }
+
+  function handleIncreaseQuantity() {
+    setQuantity((currentQuantity) => currentQuantity + 1)
+  }
+
+  function handleChangeNotes(event) {
+    setNotes(event.target.value)
+  }
+
+  function handleAddToCart() {
+    onAdd({
+      ...product,
+      price: basePrice,
+      quantity,
+      notes,
+      options: selectedOptions,
+      optionTotal,
+    })
+  }
 
   return (
     <Modal title="Customize your order" onClose={onClose}>
@@ -50,15 +87,15 @@ export function CustomizeModal({ product, onClose, onAdd }) {
             Add something extra <span>Optional</span>
           </h4>
           <div className="option-list">
-            {options.map((o) => (
-              <label key={o.name}>
+            {options.map((option) => (
+              <label key={option.name}>
                 <input
                   type="checkbox"
-                  checked={opts.includes(o.name)}
-                  onChange={() => setOpts((x) => (x.includes(o.name) ? x.filter((i) => i !== o.name) : [...x, o.name]))}
+                  checked={selectedOptions.includes(option.name)}
+                  onChange={() => handleToggleOption(option.name)}
                 />
-                <span>{o.name}</span>
-                <b>+{peso(o.price)}</b>
+                <span>{option.name}</span>
+                <b>+{peso(option.price)}</b>
               </label>
             ))}
           </div>
@@ -66,31 +103,24 @@ export function CustomizeModal({ product, onClose, onAdd }) {
       )}
 
       <label>Special instructions</label>
-      <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Add preparation notes" />
+      <textarea
+        value={notes}
+        onChange={handleChangeNotes}
+        placeholder="Add preparation notes"
+      />
 
       <div className="modal-foot">
         <div className="stepper">
-          <button type="button" onClick={() => setQty(Math.max(1, qty - 1))}>
+          <button type="button" onClick={handleDecreaseQuantity}>
             <Icon name="minus" />
           </button>
-          <b>{qty}</b>
-          <button type="button" onClick={() => setQty(qty + 1)}>
+          <b>{quantity}</b>
+          <button type="button" onClick={handleIncreaseQuantity}>
             <Icon name="plus" />
           </button>
         </div>
-        <Button
-          onClick={() =>
-            onAdd({
-              ...product,
-              price: basePrice,
-              quantity: qty,
-              notes,
-              options: opts,
-              optionTotal,
-            })
-          }
-        >
-          Add to cart · {peso((basePrice + optionTotal) * qty)}
+        <Button onClick={handleAddToCart}>
+          Add to cart · {peso((basePrice + optionTotal) * quantity)}
         </Button>
       </div>
     </Modal>

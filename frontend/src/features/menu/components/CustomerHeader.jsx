@@ -1,18 +1,28 @@
 import { useState } from 'react'
 import { Button, Icon, Logo } from '../../../components/ui/index'
 
-export function CustomerHeader({ page, setPage, cartCount, logout, guest, openLogin, openSignUp, user, unreadCount = 0 }) {
+export function CustomerHeader({
+  page,
+  setPage,
+  cartCount,
+  logout,
+  guest,
+  openLogin,
+  openSignUp,
+  user,
+  unreadCount = 0,
+}) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const nav = guest
     ? [
-        ['menu', 'Menu'],
-        ['cart', 'Cart'],
-      ]
+      ['menu', 'Menu'],
+      ['cart', 'Cart'],
+    ]
     : [
-        ['menu', 'Menu'],
-        ['cart', 'Cart'],
-        ['orders', 'My Orders'],
-      ]
+      ['menu', 'Menu'],
+      ['cart', 'Cart'],
+      ['orders', 'My Orders'],
+    ]
   const initials = (user?.fullName || 'PU')
     .split(' ')
     .map((s) => s[0])

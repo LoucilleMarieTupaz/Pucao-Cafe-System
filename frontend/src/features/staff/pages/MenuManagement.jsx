@@ -40,6 +40,7 @@ export function MenuManagement({ products, categories, onSaveProduct, onArchiveP
 
   const handleSave = async () => {
     if (!name.trim()) return
+
     await onSaveProduct({
       ...editing,
       name: name.trim(),
@@ -48,6 +49,15 @@ export function MenuManagement({ products, categories, onSaveProduct, onArchiveP
       price: Number(price || 0),
       imageURL: imageURL.trim(),
     })
+    setEditing(null)
+  }
+
+  const handleCreateCategory = async () => {
+    await onCreateCategory(newCategory.trim())
+    setNewCategory('')
+  }
+
+  const handleCloseEditor = () => {
     setEditing(null)
   }
 
@@ -115,14 +125,12 @@ export function MenuManagement({ products, categories, onSaveProduct, onArchiveP
             ))}
           </div>
           <div style={{ padding: 20, borderTop: '1px solid var(--border)', display: 'flex', gap: 10 }}>
-            <input value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="New category name" />
-            <Button
-              disabled={!newCategory.trim()}
-              onClick={async () => {
-                await onCreateCategory(newCategory.trim())
-                setNewCategory('')
-              }}
-            >
+            <input
+              value={newCategory}
+              onChange={(e) => setNewCategory(e.target.value)}
+              placeholder="New category name"
+            />
+            <Button disabled={!newCategory.trim()} onClick={handleCreateCategory}>
               Add category
             </Button>
           </div>
@@ -157,7 +165,10 @@ export function MenuManagement({ products, categories, onSaveProduct, onArchiveP
       )}
 
       {editing && (
-        <Modal title={editing.productID ? 'Edit product' : 'Add product'} onClose={() => setEditing(null)}>
+        <Modal
+          title={editing.productID ? 'Edit product' : 'Add product'}
+          onClose={handleCloseEditor}
+        >
           <div className="two-col">
             <div>
               <label>Product name</label>
@@ -175,7 +186,11 @@ export function MenuManagement({ products, categories, onSaveProduct, onArchiveP
             </div>
           </div>
           <label>Description</label>
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Product description" />
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Product description"
+          />
           <div className="two-col">
             <div>
               <label>Price</label>
@@ -189,7 +204,7 @@ export function MenuManagement({ products, categories, onSaveProduct, onArchiveP
           <label>Or paste image URL</label>
           <input value={imageURL} onChange={(e) => setImageURL(e.target.value)} placeholder="https://..." />
           <div className="modal-foot">
-            <Button variant="outline" onClick={() => setEditing(null)}>
+            <Button variant="outline" onClick={handleCloseEditor}>
               Cancel
             </Button>
             <Button onClick={handleSave}>Save product</Button>
