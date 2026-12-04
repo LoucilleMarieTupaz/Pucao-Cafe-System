@@ -11,7 +11,7 @@ export function Confirmation({ order, reference, go }) {
         </span>
         <span className="eyebrow">ORDER &amp; PAYMENT CONFIRMED</span>
         <h1>Payment confirmed</h1>
-        <p>Your payment was verified as successful. A confirmation email has been sent.</p>
+        <p>Your payment was verified as successful.</p>
         <div className="confirmation-no">
           <span>ORDER NUMBER</span>
           <b>{order?.orderCode || 'PC-0001'}</b>

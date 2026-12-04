@@ -14,7 +14,7 @@ export function PaymentWaiting({ go }) {
         <Button className="w-full" onClick={() => go('orders')}>
           View my order
         </Button>
-        <small>We’ll email you when the payment is successful or failed.</small>
+        <small>We’ll notify you when the payment is successful or failed.</small>
       </div>
     </div>
   )

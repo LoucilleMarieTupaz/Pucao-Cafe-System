@@ -15,7 +15,7 @@ export function PaymentFailed({ go }) {
         <Button className="w-full" variant="ghost" onClick={() => go('orders')}>
           View order
         </Button>
-        <small>A payment failed email notification has been sent.</small>
+        <small>A payment failed notification has been sent.</small>
       </div>
     </div>
   )
