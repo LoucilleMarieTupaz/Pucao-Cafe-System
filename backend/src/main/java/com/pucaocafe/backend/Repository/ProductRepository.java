@@ -9,4 +9,9 @@ import java.util.List;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByIsArchivedFalseOrderByCategoryIDAscProductIDAsc();
+
+    boolean existsByCategoryIDAndNameIgnoreCaseAndIsArchivedFalse(Long categoryID, String name);
+
+    boolean existsByCategoryIDAndNameIgnoreCaseAndIsArchivedFalseAndProductIDNot(
+            Long categoryID, String name, Long productID);
 }

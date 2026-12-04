@@ -4,9 +4,12 @@ import com.pucaocafe.backend.Entity.Category;
 import com.pucaocafe.backend.Entity.Product;
 import com.pucaocafe.backend.Repository.CategoryRepository;
 import com.pucaocafe.backend.Repository.ProductRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -14,10 +17,15 @@ import java.util.Map;
 public class MenuService {
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final NotificationService notificationService;
 
-    public MenuService(CategoryRepository categoryRepository, ProductRepository productRepository) {
+    public MenuService(
+            CategoryRepository categoryRepository,
+            ProductRepository productRepository,
+            NotificationService notificationService) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
+        this.notificationService = notificationService;
     }
 
     public List<Category> getCategories() {
@@ -33,6 +41,7 @@ public class MenuService {
     }
 
     public Product createProduct(Product product) {
+        validateProduct(product, null);
         if (product.getIsArchived() == null) product.setIsArchived(false);
         if (product.getIsAvailable() == null) product.setIsAvailable(true);
         if (product.getImageURL() == null) product.setImageURL("");
@@ -43,6 +52,7 @@ public class MenuService {
     public ResponseEntity<Product> updateProduct(Long id, Product updated) {
         return productRepository.findById(id)
                 .map(existing -> {
+                    validateProduct(updated, id);
                     existing.setCategoryID(updated.getCategoryID());
                     existing.setName(updated.getName());
                     existing.setDescription(updated.getDescription() != null ? updated.getDescription() : "");
@@ -58,9 +68,27 @@ public class MenuService {
     public ResponseEntity<Product> toggleAvailability(Long id, Map<String, Boolean> body) {
         return productRepository.findById(id)
                 .map(existing -> {
-                    Boolean available = body.get("isAvailable");
-                    existing.setIsAvailable(available != null ? available : !existing.getIsAvailable());
-                    return ResponseEntity.ok(productRepository.save(existing));
+                    if (Boolean.TRUE.equals(existing.getIsArchived())) {
+                        throw new ResponseStatusException(
+                                HttpStatus.CONFLICT, "Cannot change availability of an archived product");
+                    }
+
+                    boolean wasAvailable = Boolean.TRUE.equals(existing.getIsAvailable());
+                    Boolean requested = body != null ? body.get("isAvailable") : null;
+                    boolean nextAvailable = requested != null ? requested : !wasAvailable;
+
+                    existing.setIsAvailable(nextAvailable);
+                    Product saved = productRepository.save(existing);
+
+                    if (wasAvailable != nextAvailable) {
+                        String title = nextAvailable ? "Item back in stock" : "Item out of stock";
+                        String message = saved.getName() + (nextAvailable
+                                ? " is now available on the menu."
+                                : " was marked out of stock.");
+                        notificationService.notifyStaff(title, message);
+                    }
+
+                    return ResponseEntity.ok(saved);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -69,9 +97,40 @@ public class MenuService {
         return productRepository.findById(id)
                 .map(existing -> {
                     existing.setIsArchived(true);
+                    existing.setIsAvailable(false);
                     productRepository.save(existing);
+                    notificationService.notifyStaff(
+                            "Product archived",
+                            existing.getName() + " was archived and removed from the active menu.");
                     return ResponseEntity.noContent().<Void>build();
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    private void validateProduct(Product product, Long existingProductId) {
+        if (product.getCategoryID() == null || !categoryRepository.existsById(product.getCategoryID())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or missing categoryID");
+        }
+
+        String trimmedName = product.getName() != null ? product.getName().trim() : "";
+        if (trimmedName.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product name is required");
+        }
+        product.setName(trimmedName);
+
+        if (product.getPrice() == null || product.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product price must be greater than zero");
+        }
+
+        boolean duplicateExists = existingProductId == null
+                ? productRepository.existsByCategoryIDAndNameIgnoreCaseAndIsArchivedFalse(
+                        product.getCategoryID(), trimmedName)
+                : productRepository.existsByCategoryIDAndNameIgnoreCaseAndIsArchivedFalseAndProductIDNot(
+                        product.getCategoryID(), trimmedName, existingProductId);
+
+        if (duplicateExists) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "A product with this name already exists in the category");
+        }
     }
 }
