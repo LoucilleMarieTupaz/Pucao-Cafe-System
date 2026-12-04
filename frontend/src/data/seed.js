@@ -23,7 +23,8 @@ export const initialProducts = [
     productID: i + 1, categoryID: 1, name: String(x[0]), description: 'Freshly prepared coffee.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]),
   })),
   ...[
-    ['Pucào Hot/Iced', 120, '/menu/pucao-iced.png'],
+    ['Pucào (Hot)', 120, '/menu/pucao-hot.png'],
+    ['Pucào (Iced)', 120, '/menu/pucao-iced.png'],
     ['Mango Yakult', 120, '/menu/mango-yakult.png'],
     ['Matcha Latte', 135, '/menu/matcha-latte.png'],
     ['Matcha Cream Latte', 155, '/menu/matcha-cream-latte.png'],
@@ -41,25 +42,25 @@ export const initialProducts = [
     ['Coke in Can', 65, '/menu/coke-in-a-can.png'],
     ['Bottled Water', 20, '/menu/bottled-water.png'],
   ].map((x, i) => ({
-    productID: i + 18, categoryID: 3, name: String(x[0]), description: 'A bright, refreshing drink.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]),
+    productID: i + 19, categoryID: 3, name: String(x[0]), description: 'A bright, refreshing drink.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]),
   })),
   ...[
-    ['Waffle', 35, ''],
+    ['Waffle', 35, '/menu/waffle.png'],
     ['French Toast', 85, '/menu/french-toast.png'],
-    ['Fries (Cheese/Sour Cream/BBQ)', 75, ''],
-    ['Hashbrown', 40, ''],
-    ['Rice', 20, ''],
+    ['Fries (Cheese/Sour Cream/BBQ)', 75, '/menu/french-fries.png'],
+    ['Hashbrown', 40, '/menu/hashbrown.png'],
+    ['Rice', 20, '/menu/rice.png'],
   ].map((x, i) => ({
-    productID: i + 24, categoryID: 4, name: String(x[0]), description: 'Freshly prepared starter.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]), subheading: 'Starters',
+    productID: i + 25, categoryID: 4, name: String(x[0]), description: 'Freshly prepared starter.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]), subheading: 'Starters',
   })),
   ...[
-    ['Hungarian Waffle', 195, ''],
+    ['Hungarian Waffle', 195, '/menu/hungarian.png'],
     ['Chicken Wings', 250, '/menu/chicken-wings.png'],
-    ['Chicken Shots (2)', 250, ''],
-    ['Chicken Shots Meal', 160, ''],
-    ['Spam Overload Meal', 160, ''],
+    ['Chicken Shots', 250, '/menu/chicken-shots.png'],
+    ['Chicken Shots Meal', 160, '/menu/chicken-shots-meal.png'],
+    ['Spam Overload Meal', 160, '/menu/spam-overload.png'],
   ].map((x, i) => ({
-    productID: i + 29, categoryID: 4, name: String(x[0]), description: 'Made fresh to order.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]), subheading: 'All Day Breaky',
+    productID: i + 30, categoryID: 4, name: String(x[0]), description: 'Made fresh to order.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]), subheading: 'All Day Breaky',
   })),
 ]
 
