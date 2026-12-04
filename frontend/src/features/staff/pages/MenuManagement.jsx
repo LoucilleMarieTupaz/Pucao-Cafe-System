@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { Button, Icon, Modal, StatusBadge } from '../../../components/ui/index'
 import { peso } from '../../../data/seed'
 
+const MAX_RAW_FILE_BYTES = 5 * 1024 * 1024
+const MAX_IMAGE_DIM = 400
+const MAX_DATA_URL_CHARS = 120000
+
 export function MenuManagement({ products, categories, onSaveProduct, onArchiveProduct, onCreateCategory }) {
   const [tab, setTab] = useState('Products')
   const [editing, setEditing] = useState(null)
@@ -10,6 +14,7 @@ export function MenuManagement({ products, categories, onSaveProduct, onArchiveP
   const [description, setDescription] = useState('')
   const [price, setPrice] = useState('')
   const [imageURL, setImageURL] = useState('')
+  const [imageError, setImageError] = useState('')
   const [newCategory, setNewCategory] = useState('')
 
   const openAdd = () => {
@@ -19,6 +24,7 @@ export function MenuManagement({ products, categories, onSaveProduct, onArchiveP
     setDescription('')
     setPrice('')
     setImageURL('')
+    setImageError('')
   }
 
   const openEdit = (p) => {
@@ -28,14 +34,43 @@ export function MenuManagement({ products, categories, onSaveProduct, onArchiveP
     setDescription(p.description)
     setPrice(String(p.price))
     setImageURL(p.imageURL || '')
+    setImageError('')
   }
 
   const handlePhotoFile = (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => setImageURL(String(reader.result || ''))
-    reader.readAsDataURL(file)
+    setImageError('')
+
+    if (file.size > MAX_RAW_FILE_BYTES) {
+      setImageError('Image file must be under 5 MB.')
+      e.target.value = ''
+      return
+    }
+
+    const objectUrl = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl)
+      const scale = Math.min(1, MAX_IMAGE_DIM / Math.max(img.width, img.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(img.width * scale))
+      canvas.height = Math.max(1, Math.round(img.height * scale))
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.72)
+      if (dataUrl.length > MAX_DATA_URL_CHARS) {
+        setImageError('Image is still too large after compression. Please use a smaller image or URL.')
+        return
+      }
+      setImageURL(dataUrl)
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl)
+      setImageError('Could not read that image file.')
+    }
+    img.src = objectUrl
   }
 
   const handleSave = async () => {
@@ -197,12 +232,20 @@ export function MenuManagement({ products, categories, onSaveProduct, onArchiveP
               <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0.00" />
             </div>
             <div>
-              <label>Product photo (upload or URL)</label>
+              <label>Product photo (max 5 MB, auto-resized)</label>
               <input type="file" accept="image/*" onChange={handlePhotoFile} />
             </div>
           </div>
-          <label>Or paste image URL</label>
-          <input value={imageURL} onChange={(e) => setImageURL(e.target.value)} placeholder="https://..." />
+          {imageError && <p style={{ color: '#b91c1c', fontSize: 13, marginTop: 4 }}>{imageError}</p>}
+          <label>Or paste image path / URL</label>
+          <input
+            value={imageURL}
+            onChange={(e) => {
+              setImageError('')
+              setImageURL(e.target.value)
+            }}
+            placeholder="/menu/americano.jpg or https://..."
+          />
           <div className="modal-foot">
             <Button variant="outline" onClick={handleCloseEditor}>
               Cancel
