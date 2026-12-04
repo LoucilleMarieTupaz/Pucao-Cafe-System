@@ -1,5 +1,5 @@
 -- Pucào Café - Supabase PostgreSQL Schema & Seed Data
--- Run this script in your Supabase SQL Editor.
+
 
 create table if not exists app_users (
   id bigserial primary key,

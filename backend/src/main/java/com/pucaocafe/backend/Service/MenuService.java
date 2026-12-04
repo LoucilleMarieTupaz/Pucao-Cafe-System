@@ -33,7 +33,52 @@ public class MenuService {
     }
 
     public Category createCategory(Category category) {
+        validateCategory(category, null);
+        if (category.getIsActive() == null)
+            category.setIsActive(true);
+        // No sort order given (or 0) -> place the new category at the end of the list
+        if (category.getSortOrder() == null || category.getSortOrder() <= 0)
+            category.setSortOrder(nextSortOrder());
         return categoryRepository.save(category);
+    }
+
+    public ResponseEntity<Category> updateCategory(Long id, Category updated) {
+        return categoryRepository.findById(id)
+                .map(existing -> {
+                    validateCategory(updated, id);
+                    existing.setName(updated.getName());
+                    // Keep the old values when the request leaves these out
+                    if (updated.getSortOrder() != null && updated.getSortOrder() > 0)
+                        existing.setSortOrder(updated.getSortOrder());
+                    if (updated.getIsActive() != null)
+                        existing.setIsActive(updated.getIsActive());
+                    return ResponseEntity.ok(categoryRepository.save(existing));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    public ResponseEntity<Void> deleteCategory(Long id) {
+        return categoryRepository.findById(id)
+                .map(existing -> {
+                    // Rule 1: a category that still has items on the menu cannot be deleted
+                    long activeProducts = productRepository.countByCategoryIDAndIsArchivedFalse(id);
+                    if (activeProducts > 0) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                "Cannot delete category: it still has " + activeProducts
+                                        + " active product(s). Move or archive them first.");
+                    }
+                    // Rule 2: archived products still point to this category (kept for order history)
+                    if (productRepository.existsByCategoryID(id)) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                "Cannot delete category: it has archived products kept for order history.");
+                    }
+                    categoryRepository.delete(existing);
+                    notificationService.notifyStaff(
+                            "Category deleted",
+                            existing.getName() + " was removed from the menu categories.");
+                    return ResponseEntity.noContent().<Void>build();
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     public List<Product> getProducts() {
@@ -42,10 +87,14 @@ public class MenuService {
 
     public Product createProduct(Product product) {
         validateProduct(product, null);
-        if (product.getIsArchived() == null) product.setIsArchived(false);
-        if (product.getIsAvailable() == null) product.setIsAvailable(true);
-        if (product.getImageURL() == null) product.setImageURL("");
-        if (product.getDescription() == null) product.setDescription("");
+        if (product.getIsArchived() == null)
+            product.setIsArchived(false);
+        if (product.getIsAvailable() == null)
+            product.setIsAvailable(true);
+        if (product.getImageURL() == null)
+            product.setImageURL("");
+        if (product.getDescription() == null)
+            product.setDescription("");
         return productRepository.save(product);
     }
 
@@ -57,8 +106,10 @@ public class MenuService {
                     existing.setName(updated.getName());
                     existing.setDescription(updated.getDescription() != null ? updated.getDescription() : "");
                     existing.setPrice(updated.getPrice());
-                    existing.setIsAvailable(updated.getIsAvailable() != null ? updated.getIsAvailable() : existing.getIsAvailable());
-                    existing.setImageURL(updated.getImageURL() != null ? updated.getImageURL() : existing.getImageURL());
+                    existing.setIsAvailable(
+                            updated.getIsAvailable() != null ? updated.getIsAvailable() : existing.getIsAvailable());
+                    existing.setImageURL(
+                            updated.getImageURL() != null ? updated.getImageURL() : existing.getImageURL());
                     existing.setSubheading(updated.getSubheading());
                     return ResponseEntity.ok(productRepository.save(existing));
                 })
@@ -105,6 +156,33 @@ public class MenuService {
                     return ResponseEntity.noContent().<Void>build();
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    private void validateCategory(Category category, Long existingCategoryId) {
+        String trimmedName = category.getName() != null ? category.getName().trim() : "";
+        if (trimmedName.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category name is required");
+        }
+        if (trimmedName.length() > 80) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category name must be 80 characters or less");
+        }
+        category.setName(trimmedName);
+
+        boolean duplicateExists = existingCategoryId == null
+                ? categoryRepository.existsByNameIgnoreCase(trimmedName)
+                : categoryRepository.existsByNameIgnoreCaseAndCategoryIDNot(trimmedName, existingCategoryId);
+
+        if (duplicateExists) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A category with this name already exists");
+        }
+    }
+
+    private int nextSortOrder() {
+        return categoryRepository.findAll().stream()
+                .map(Category::getSortOrder)
+                .filter(order -> order != null)
+                .max(Integer::compareTo)
+                .orElse(0) + 1;
     }
 
     private void validateProduct(Product product, Long existingProductId) {

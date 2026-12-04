@@ -14,4 +14,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     boolean existsByCategoryIDAndNameIgnoreCaseAndIsArchivedFalseAndProductIDNot(
             Long categoryID, String name, Long productID);
+
+    long countByCategoryIDAndIsArchivedFalse(Long categoryID);
+
+    boolean existsByCategoryID(Long categoryID);
 }
