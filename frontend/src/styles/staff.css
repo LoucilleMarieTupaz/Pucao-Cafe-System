@@ -1129,7 +1129,8 @@
   }
 
   .item-img {
-    height: 200px;
+    height: auto;
+    aspect-ratio: 4 / 3;
   }
 
   .cart-layout,
@@ -1351,7 +1352,8 @@
   }
 
   .item-img {
-    height: 180px;
+    height: auto;
+    aspect-ratio: 4 / 3;
   }
 
   .order-meta {

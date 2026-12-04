@@ -75,7 +75,7 @@ export function Home({ go, products }) {
           {featured.map((p) => (
             <article key={p.productID} style={{ cursor: 'pointer' }} onClick={() => go('menu')}>
               {p.imageURL ? (
-                <div className="item-img" style={{ height: 160 }}>
+                <div className="item-img">
                   <img src={p.imageURL} alt={p.name} />
                 </div>
               ) : (
