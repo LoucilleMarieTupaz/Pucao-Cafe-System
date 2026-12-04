@@ -2,7 +2,7 @@ import { Button, Icon } from '../../../components/ui/index'
 import { peso } from '../../../data/seed'
 
 export function Home({ go, products }) {
-  const featured = products.filter((p) => ['Spanish Latte', 'Pucào (Iced)', 'Breakfast Overload'].includes(p.name))
+  const featured = products.filter((p) => ['Spanish Latte', 'Matcha Latte', 'Waffle'].includes(p.name))
   return (
     <div className="customer-page home-page">
       <section className="hero">

@@ -2,13 +2,17 @@ import { useState } from 'react'
 import { Button, Icon, Modal } from '../../../components/ui/index'
 import { peso } from '../../../data/seed'
 
+const FRIES_FLAVORS = ['Cheese', 'Sour Cream', 'BBQ']
+
 export function CustomizeModal({ product, onClose, onAdd }) {
   const [quantity, setQuantity] = useState(1)
   const [selectedOptions, setSelectedOptions] = useState([])
   const [notes, setNotes] = useState('')
+  const [flavor, setFlavor] = useState(FRIES_FLAVORS[0])
 
   const isDrink = product.categoryID === 1 || product.categoryID === 2 || product.categoryID === 3
   const isFood = product.categoryID === 4
+  const isFries = product.name.toLowerCase().includes('fries')
   const basePrice = Number(product.price)
 
   const options = isDrink
@@ -58,7 +62,7 @@ export function CustomizeModal({ product, onClose, onAdd }) {
       price: basePrice,
       quantity,
       notes,
-      options: selectedOptions,
+      options: [...(isFries ? [flavor] : []), ...selectedOptions],
       optionTotal,
     })
   }
@@ -80,6 +84,27 @@ export function CustomizeModal({ product, onClose, onAdd }) {
           <b>{peso(basePrice)}</b>
         </div>
       </div>
+
+      {isFries && (
+        <>
+          <h4 className="field-title">
+            Choose a flavor <span>Required</span>
+          </h4>
+          <div className="size-options">
+            {FRIES_FLAVORS.map((item) => (
+              <label key={item}>
+                <input
+                  type="radio"
+                  name="flavor"
+                  checked={flavor === item}
+                  onChange={() => setFlavor(item)}
+                />
+                <span>{item}</span>
+              </label>
+            ))}
+          </div>
+        </>
+      )}
 
       {options.length > 0 && (
         <>
