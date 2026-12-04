@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AuthScreen } from './features/auth'
 import { CustomerApp } from './features/customer'
 import { StaffApp } from './features/staff'
@@ -8,7 +8,7 @@ import { useCatalog } from './hooks/useCatalog'
 import { useOrders } from './hooks/useOrders'
 import { useStaffAccounts } from './hooks/useStaffAccounts'
 
-const POLL_INTERVAL_MS = 2000
+const POLL_INTERVAL_MS = 30000
 
 export default function App() {
   const auth = useAuth()
@@ -25,18 +25,18 @@ export default function App() {
   const { refresh: refreshOrders } = orderData
   const { refresh: refreshStaff } = staff
 
-  const refreshAll = useCallback(() => {
+  // Hydrate initial data once, then poll orders every 30s only while the tab is visible
+  useEffect(() => {
     refreshCatalog()
     refreshOrders()
     refreshStaff()
-  }, [refreshCatalog, refreshOrders, refreshStaff])
-
-  // Hydrate initial data and poll every 5 seconds so Customer & Staff stay in sync
-  useEffect(() => {
-    refreshAll()
-    const timer = setInterval(refreshAll, POLL_INTERVAL_MS)
+    const timer = setInterval(() => {
+      if (!document.hidden) {
+        refreshOrders()
+      }
+    }, POLL_INTERVAL_MS)
     return () => clearInterval(timer)
-  }, [refreshAll])
+  }, [refreshCatalog, refreshOrders, refreshStaff])
 
   const handlePlaceOrder = async (checkoutPayload) => {
     const order = await orderData.placeOrder(checkoutPayload, cart)
