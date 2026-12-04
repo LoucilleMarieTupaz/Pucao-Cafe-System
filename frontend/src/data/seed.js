@@ -11,25 +11,25 @@ export const initialProducts = [
   ...[
     ['Americano', 95, '/menu/americano.png'],
     ['Café Latte', 115, '/menu/cafe-latte.png'],
-    ['Vanilla Latte', 125, ''],
+    ['Vanilla Latte', 125, '/menu/vanilla-latte.png'],
     ['Spanish Latte', 125, '/menu/spanish-latte.png'],
     ['Café Mocha', 140, '/menu/cafe-mocha.png'],
-    ['White Mocha', 140, ''],
+    ['White Mocha', 140, '/menu/white-mocha.png'],
     ['Seasalt Cream Latte', 145, '/menu/seasalt-cream-latte.png'],
     ['Vanilla Cream Latte', 145, '/menu/vanilla-cream-latte.png'],
     ['Caramel Cream Latte', 160, '/menu/caramel-cream-latte.png'],
-    ['White/Mocha Cream Latte', 155, ''],
+    ['White/Mocha Cream Latte', 155, '/menu/white-mocha-cream-latte.png'],
   ].map((x, i) => ({
     productID: i + 1, categoryID: 1, name: String(x[0]), description: 'Freshly prepared coffee.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]),
   })),
   ...[
-    ['Pucào Hot/Iced', 120, ''],
+    ['Pucào Hot/Iced', 120, '/menu/pucao-iced.png'],
     ['Mango Yakult', 120, '/menu/mango-yakult.png'],
     ['Matcha Latte', 135, '/menu/matcha-latte.png'],
-    ['Matcha Cream Latte', 155, ''],
+    ['Matcha Cream Latte', 155, '/menu/matcha-cream-latte.png'],
     ['Strawberry Matcha', 155, '/menu/strawberry-matcha.png'],
     ['Strawberry Milk', 105, '/menu/strawberry-milk.png'],
-    ['Peach Milk', 105, ''],
+    ['Peach Milk', 105, '/menu/peach-milk.png'],
   ].map((x, i) => ({
     productID: i + 11, categoryID: 2, name: String(x[0]), description: 'A smooth café favorite.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]),
   })),
@@ -39,7 +39,7 @@ export const initialProducts = [
     ['Peach Ade', 85, '/menu/peach-ade.png'],
     ['Mango Shake', 100, '/menu/mango-shake.png'],
     ['Coke in Can', 65, '/menu/coke-in-a-can.png'],
-    ['Bottled Water', 20, ''],
+    ['Bottled Water', 20, '/menu/bottled-water.png'],
   ].map((x, i) => ({
     productID: i + 18, categoryID: 3, name: String(x[0]), description: 'A bright, refreshing drink.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]),
   })),
@@ -53,13 +53,13 @@ export const initialProducts = [
     productID: i + 24, categoryID: 4, name: String(x[0]), description: 'Freshly prepared starter.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]), subheading: 'Starters',
   })),
   ...[
-    ['Hungarian Waffle', 195],
-    ['Chicken Wings', 250],
-    ['Chicken Shots (2)', 250],
-    ['Chicken Shots Meal', 160],
-    ['Spam Overload Meal', 160],
+    ['Hungarian Waffle', 195, ''],
+    ['Chicken Wings', 250, '/menu/chicken-wings.png'],
+    ['Chicken Shots (2)', 250, ''],
+    ['Chicken Shots Meal', 160, ''],
+    ['Spam Overload Meal', 160, ''],
   ].map((x, i) => ({
-    productID: i + 29, categoryID: 4, name: String(x[0]), description: 'Made fresh to order.', price: Number(x[1]), isAvailable: true, imageURL: '', subheading: 'All Day Breaky',
+    productID: i + 29, categoryID: 4, name: String(x[0]), description: 'Made fresh to order.', price: Number(x[1]), isAvailable: true, imageURL: String(x[2]), subheading: 'All Day Breaky',
   })),
 ]
 
