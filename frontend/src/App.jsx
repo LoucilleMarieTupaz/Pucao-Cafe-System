@@ -4,11 +4,20 @@ import { CustomerApp } from './features/customer'
 import { StaffApp } from './features/staff'
 import { useAuth } from './hooks/useAuth'
 import { useCart } from './hooks/useCart'
+import { useHistoryPage } from './hooks/useHistoryPage'
 import { useCatalog } from './hooks/useCatalog'
 import { useOrders } from './hooks/useOrders'
 import { useStaffAccounts } from './hooks/useStaffAccounts'
 
 const POLL_INTERVAL_MS = 30000
+
+// Customer pages that the browser Back button can return to
+const CUSTOMER_PAGES = [
+  'home', 'menu', 'cart', 'checkout', 'orders', 'tracking', 'profile', 'notifications',
+  'payment', 'payment-waiting', 'payment-failed', 'confirmation',
+]
+// Payment steps don't get their own Back-button entry
+const PAYMENT_PAGES = ['payment', 'payment-waiting', 'payment-failed', 'confirmation']
 
 export default function App() {
   const auth = useAuth()
@@ -17,7 +26,10 @@ export default function App() {
   const staff = useStaffAccounts()
   const { cart, setCart, cartCount, addItem, clearCart } = useCart()
 
-  const [page, setPage] = useState('home')
+  const [page, setPage] = useHistoryPage('home', {
+    validPages: CUSTOMER_PAGES,
+    skipPages: PAYMENT_PAGES,
+  })
   const [activeOrder, setActiveOrder] = useState(null)
   const [reference, setReference] = useState('')
 

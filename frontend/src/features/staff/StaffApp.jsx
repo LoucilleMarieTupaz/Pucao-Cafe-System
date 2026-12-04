@@ -13,6 +13,10 @@ import { Reports } from './pages/Reports'
 import { Accounts } from './pages/Accounts'
 import { Notifications } from '../order/pages/Notifications'
 import { adminNav, staffNav } from './constants'
+import { useHistoryPage } from '../../hooks/useHistoryPage'
+
+// Staff pages that the browser Back button can return to
+const STAFF_PAGES = [...staffNav, ...adminNav].map(([key]) => key).concat('notifications')
 
 export function StaffApp({
   role,
@@ -40,7 +44,7 @@ export function StaffApp({
   onMarkAllNotificationsRead,
   logout,
 }) {
-  const [page, setPage] = useState('dashboard')
+  const [page, setPage] = useHistoryPage('dashboard', { validPages: STAFF_PAGES })
   const [navOpen, setNavOpen] = useState(false)
   const title = page === 'notifications'
     ? 'Notifications'
